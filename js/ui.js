@@ -3,29 +3,22 @@
 {
   const $ = q => document.querySelector(q), S = () => G.S;
   const board = $('#board'), fx = $('#fx'), modal = $('#modal');
-  let sel = -1, lastTouch = Date.now(), sheet = null, tab = 'items', tinSel = -1;
-  const nav = {
-    house: '<svg viewBox="0 0 24 24"><path d="M2 12 12 3l10 9-2 1v8H4v-8z" fill="#ffb84d"/><path d="M10 21v-6h4v6z" fill="#7a3b2c"/></svg>',
-    book: '<svg viewBox="0 0 24 24"><path d="M3 4h8l1 1 1-1h8v16h-8l-1 1-1-1H3z" fill="#fdf3df"/><path d="M12 5v15M6 8h3M6 11h3M15 8h3M15 11h3" stroke="#a5472f" stroke-width="1.6"/></svg>',
-    shelf: '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z" fill="#b9713c"/><path d="M5 5h14v6H5zM5 13h14v6H5z" fill="#5a3018"/><path d="M7 7h3v4H7zM13 8h4v3h-4zM8 15h4v4H8zM15 14h2v5h-2z" fill="#9fd0a0"/></svg>',
-    flag: '<svg viewBox="0 0 24 24"><path d="M5 2h2v20H5z" fill="#fdf3df"/><path d="M7 3h13l-4 5 4 5H7z" fill="#7cc0ae"/></svg>',
-    helpers: '<svg viewBox="0 0 24 24"><path d="M12 3c5 0 8 7 8 11a8 7 0 0 1-16 0c0-4 3-11 8-11z" fill="#fbe6ee"/><circle cx="9" cy="13" r="1.6" fill="#33202f"/><circle cx="15" cy="13" r="1.6" fill="#33202f"/><path d="M10 16q2 2 4 0" stroke="#33202f" stroke-width="1.4" fill="none"/></svg>',
-    shop: '<svg viewBox="0 0 24 24"><path d="M4 10h16v11H4z" fill="#fdf3df"/><path d="M2 4h20l-1 7a3 3 0 0 1-4 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-4 0z" fill="#e2557f"/><path d="M9 14h6v7H9z" fill="#7a3b2c"/></svg>',
-  };
-
+  let freshReno = '', sel = -1, lastTouch = Date.now(), sheet = null, tab = 'items', tinSel = -1;
   /* ---------- pictures ---------- */
-  const foodPic = (c, l) => pic(`item_${c}_${l}`, c === 'egg' ? eggSVG(l) : c === 'wild' ? berrySVG(l) : emo(CHAINS[c].items[l - 1][1]));
-  const guest = who => who.startsWith('h:') ? { name: HELPER[who.slice(2)].name, face: helperSVG(HELPER[who.slice(2)], G.grown(who.slice(2)) || 0) } : (f => ({ name: f.name, face: folkSVG(f) }))(FOLK.find(f => f.id === who));
-  const dishPic = id => pic('dish_' + id, emo(RECIPES[id].icon));
+  const foodPic = (c, l) => pic(`item_${c}_${l}`, CHAINS[c].items[l - 1][0]);
+  const dishPic = id => pic('dish_' + id, RECIPES[id].name);
+  const genPic = c => pic('gen_' + c, GENS[c].name);
+  const helperPic = (id, st) => pic(`helper_${id}_${st + 1}`, HELPER[id].name);
+  const guest = who => who.startsWith('h:') ? { name: HELPER[who.slice(2)].name, pal: 1, face: helperPic(who.slice(2), G.grown(who.slice(2)) || 0) } : (f => ({ name: f.name, face: pic('folk_' + f.id, f.name) }))(FOLK.find(f => f.id === who));
   const wantPic = w => w.dish ? dishPic(w.dish) : foodPic(w.c, w.l);
   const tint = c => CHAINS[c].tint;
   function itemHTML(it, i) {
     if (it.t === 'f') return `<div class="it ${needed(it) ? 'need' : ''}">${foodPic(it.c, it.l)}${CHAINS[it.c].use ? `<span class="lv">${it.l}</span>` : ''}</div>`;
     if (it.t === 'd') return `<div class="it dish ${needed(it) ? 'need' : ''}">${dishPic(it.c)}</div>`;
     if (it.t === 'b') return `<div class="it">${icon.chest()}<span class="lv">${it.n}</span></div>`.replace('class="ic"', 'class="pic"');
-    if (it.t === 'g') return `<div class="it ${it.l < GEN_MIN ? 'part' : 'gen'}">${pic(`gen_${it.c}`, emo(GENS[it.c].icon))}<span class="lv">${it.l}</span>${it.l >= GEN_MIN ? `<span class="bolt">${icon.energy()}</span>` : ''}</div>`;
+    if (it.t === 'g') return `<div class="it ${it.l < GEN_MIN ? 'part' : 'gen'}">${genPic(it.c)}<span class="lv">${it.l}</span>${it.l < GEN_MIN ? `<span class="bolt">${icon.part()}</span>` : ''}</div>`;
     const left = it.cook ? it.end - Date.now() : 0;
-    return `<div class="it ware">${wareSVG(it.c)}${it.cook ? left > 0 ? `<span class="timer"><i data-t="${i}"></i></span>` : `<span class="rdy">${dishPic(it.cook)}</span>` : it.in.length ? `<span class="inside">${it.in.map(([c, l]) => emo(CHAINS[c].items[l - 1][1])).join('')}</span>` : ''}</div>`;
+    return `<div class="it ware">${pic('ware_' + it.c, WARES[it.c].name)}${it.cook ? left > 0 ? `<span class="timer"><i data-t="${i}"></i></span>` : `<span class="rdy">${dishPic(it.cook)}</span>` : it.in.length ? `<span class="inside">${it.in.map(([c, l]) => foodPic(c, l)).join('')}</span>` : ''}</div>`;
   }
   let needSet = new Set();
   const keyOf = it => it.t === 'd' ? 'd' + it.c : it.c + it.l;
@@ -39,14 +32,15 @@
     $('#hud').innerHTML = `<div class="day num">Day ${s.day}<small>${s.dayServed} of ${s.dayTotal} served</small></div>
       <button class="res num" data-a="shop" aria-label="Energy">${icon.energy()}<span id="en">${s.energy}</span><small id="ew"></small></button>
       <div class="res num">${icon.coins()}${s.coins}</div><button class="res num" data-a="shop" aria-label="Gems">${icon.gems()}${s.gems}</button>
-      <button class="gear" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>`;
+      <button class="gear" data-a="settings" aria-label="Settings"><i></i><i></i><i></i></button>`;
   }
   function drawCustomers() {
     const s = S(), el = $('#customers'), x = el.scrollLeft;
-    el.innerHTML = s.dayDone ? `<div class="closed"><div class="big">Every table is happy</div><button class="btn ok" data-a="endday">Close up for the night</button></div>`
+    const html = s.dayDone ? `<div class="closed"><div class="big">Every table is happy</div><button class="btn ok" data-a="endday">Close up for the night</button></div>`
       : s.orders.map(o => ({ o, r: G.readiness(o) })).map(({ o, r }) => { const f = guest(o.who), ok = !r.includes(-1);
-        return `<div class="cust ${ok ? 'ready' : ''}" data-o="${o.id}"><div class="face">${f.face}</div><div class="wants">${o.wants.map((w, i) => `<button class="want ${r[i] >= 0 ? 'ok' : ''}" style="--t:${w.dish ? '#fff' : tint(w.c)}" data-a="want" data-o="${o.id}" data-i="${i}" aria-label="${w.dish ? RECIPES[w.dish].name : CHAINS[w.c].items[w.l - 1][0]}">${wantPic(w)}</button>`).join('')}</div><button class="pay" data-a="serve" data-id="${o.id}">${ok ? 'Serve' : ''} ${icon.coins()}${o.coins}${o.extra ? Object.keys(o.extra).map(k => icon[k]()).join('') : ''}</button></div>`; }).join('');
-    el.scrollLeft = x;
+        return `<div class="cust ${ok ? 'ready' : ''}" data-o="${o.id}"><div class="face ${f.pal ? 'pal' : ''}">${f.face}</div><div class="ask"><b>${f.name}</b><div class="wants">${o.wants.map((w, i) => `<button class="want ${r[i] >= 0 ? 'ok' : ''}" style="--t:${w.dish ? '#fff' : tint(w.c)}" data-a="want" data-o="${o.id}" data-i="${i}" aria-label="${w.dish ? RECIPES[w.dish].name : CHAINS[w.c].items[w.l - 1][0]}">${wantPic(w)}</button>`).join('')}</div><button class="pay" data-a="serve" data-id="${o.id}">${ok ? 'Serve' : ''} ${icon.coins()}${o.coins}${o.extra ? Object.keys(o.extra).map(k => icon[k]()).join('') : ''}</button></div></div>`; }).join('');
+    if (el.dataset.h !== html) { el.dataset.h = html; const old = new Map([...el.querySelectorAll('.cust')].map(d => [d.dataset.o, d])), t = document.createElement('template'); t.innerHTML = html; const kids = [...t.content.children].map(d => { const o = old.get(d.dataset.o); return o && o.outerHTML === d.outerHTML ? o : d; }); el.replaceChildren(...kids); el.scrollLeft = x; }
+    const bk = s.stage + s.renos.join(); if ($('#back').dataset.k !== bk) { $('#back').dataset.k = bk; $('#back').innerHTML = sceneHTML(s.stage, s.renos); }
   }
   function drawEvents() {
     const s = S(), f = s.fever, L = G.ledgerReady();
@@ -56,8 +50,8 @@
   }
   function drawNav() {
     const s = S(), r = G.nextReno(), goals = GOALS.filter(g => !s.goals.got[g.id] && (s.goals.n[g.id] || 0) >= g.n).length, nw = Object.keys(s.found).filter(k => !s.claimed[k]).length;
-    const b = (a, ic, t, d) => `<button data-a="${a}">${pic('ui_nav_' + a, ic)}${t}${d || ''}</button>`, n = x => x ? `<span class="dot">${x}</span>` : '';
-    $('#nav').innerHTML = b('house', nav.house, 'Restaurant', (r && s.coins >= r.cost) || G.canMove() ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', nav.book, 'Recipes', n(nw)) + b('shelf', nav.shelf, 'Pantry', s.storage.length ? `<span class="dot" style="background:#54345a">${s.storage.length}</span>` : '') + b('helpers', nav.helpers, 'Helpers') + b('goals', nav.flag, 'Goals', n(goals)) + b('shop', nav.shop, 'Shop', n(G.shopState().gift ? 0 : 1));
+    const b = (a, t, d) => `<button data-a="${a}">${pic('ui_nav_' + a, '', 'nv')}<span>${t}</span>${d || ''}</button>`, n = x => x ? `<span class="dot">${x}</span>` : '';
+    $('#nav').innerHTML = b('house', 'Restaurant', (r && s.coins >= r.cost) || G.canMove() ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', 'Recipes', n(nw)) + b('shelf', 'Pantry', s.storage.length ? `<span class="dot" style="background:#2c6e86">${s.storage.length}</span>` : '') + b('helpers', 'Helpers') + b('goals', 'Goals', n(goals)) + b('shop', 'Shop', n(G.shopState().gift ? 0 : 1));
   }
   const cells = [];
   function buildBoard() { for (let i = 0; i < CELLS; i++) { const d = document.createElement('div'); d.className = 'cell' + ((i % COLS + Math.floor(i / COLS)) % 2 ? ' alt' : ''); d.dataset.i = i; board.append(d); cells.push(d); } }
@@ -70,7 +64,7 @@
     const it = S().board[sel], el = $('#info');
     if (!it) { el.innerHTML = `<div class="t"><b>${G.stage().name}</b>Tap a basket for ingredients, then drag matching pairs together.</div>`; return; }
     let n = '', d = '', b = '';
-    if (it.t === 'f') { const c = CHAINS[it.c], nx = c.items[it.l]; n = c.items[it.l - 1][0]; d = it.c === 'egg' ? it.l < 4 ? 'Merge two alike. The fourth egg hatches.' : 'It is stirring! Tap again to hatch.' : c.use ? `Tap again to collect ${c.use[it.l - 1]}. Merge first for more.` : `${c.name}, step ${it.l} of ${c.items.length}. ${nx ? `Two make: ${nx[0]} ${nx[1]}` : 'Fully grown.'}`; }
+    if (it.t === 'f') { const c = CHAINS[it.c], nx = c.items[it.l]; n = c.items[it.l - 1][0]; d = it.c === 'egg' ? it.l < 4 ? 'Merge two alike. The fourth egg hatches.' : 'It is stirring! Tap again to hatch.' : c.use ? `Tap again to collect ${c.use[it.l - 1]}. Merge first for more.` : `${c.name}, step ${it.l} of ${c.items.length}. ${nx ? `Two make: ${nx[0]}` : 'Fully grown.'}`; }
     if (it.t === 'd') { n = RECIPES[it.c].name; d = 'Ready to serve.'; }
     if (it.t === 'b') { n = 'Treasure chest'; d = `Tap ${it.n} more times. No energy needed.`; }
     if (it.t === 'g') { const g = GENS[it.c]; n = `${g.name}, level ${it.l}`; d = it.l < GEN_MIN ? `A part. Works from level ${GEN_MIN}.` : `Makes ${Object.keys(g.out).map(c => CHAINS[c].name.toLowerCase()).join(' and ')}. 1 energy a tap.`; }
@@ -83,7 +77,7 @@
   function draw() { queued = false; if (sel >= 0 && !S().board[sel]) sel = -1; drawHud(); drawCustomers(); drawEvents(); drawNav(); drawBoard(); drawInfo(); coach(); if (sheet) sheet(); }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
-  function fit() { const w = $('#boardWrap'), c = Math.floor(Math.min((w.clientWidth - 20) / COLS, (w.clientHeight - 16) / ROWS)); document.documentElement.style.setProperty('--cell', Math.max(24, c) + 'px'); }
+  function fit() { const w = $('#boardWrap'), c = Math.floor(Math.min((w.clientWidth - 12) / COLS, (w.clientHeight - 12) / ROWS)); document.documentElement.style.setProperty('--cell', Math.max(24, c) + 'px'); }
   addEventListener('resize', fit);
 
   /* ---------- tutorial ---------- */
@@ -126,7 +120,7 @@
   const buzz = n => { try { if (S().sound) navigator.vibrate?.(n); } catch (e) {} };
   function toast(html) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = html; const t = $('#toasts'); if (t.lastElementChild?.innerHTML === d.innerHTML) return; t.append(d); while (t.children.length > 3) t.firstChild.remove(); setTimeout(() => d.remove(), 2300); }
 
-  const party = ['#ffd34d', '#e2557f', '#7cc0ae', '#fff'];
+  const party = ['#ffd23f', '#f2604a', '#5cc0d6', '#fff'];
   G.on((type, d) => {
     if (type === 'change') redraw();
     if (type === 'toast') { toast(d.text); blip(180, .12); }
@@ -140,11 +134,11 @@
     if (type === 'served') { d.cells.forEach(i => burst(i, 10, party)); toast(`${guest(d.o.who).name} paid ${icon.coins()} ${d.o.coins}`); tune([523, 659, 784, 1046]); buzz(20); }
     if (type === 'reward' && Object.keys(d.r).length) { toast(giftHTML(d.r)); tune([587, 740, 880]); }
     if (type === 'fever') toast(`Stove fever level ${d.tier}! Cooking is faster`);
-    if (type === 'pack') toast('Postcards: ' + d.got.map(g => cardPic(g.s, g.c) + (g.dup ? '' : ' new')).join(' '));
+    if (type === 'pack') toast('<span class="got">' + d.got.map(g => `<span class="card ${g.dup ? '' : 'nw'}">${cardPic(g.s, g.c)}</span>`).join('') + '</span>');
     if (type === 'news') show(() => sheetHTML('New in the kitchen', `<p class="big">${d.news.join(' and ')}</p><p>Waiting in your parcels. Tap Parcels above the board to unpack.</p><button class="btn ok" data-a="close">Lovely</button>`));
     if (type === 'reno') tune([392, 494, 587, 784], .09);
-    if (type === 'hatch') { tune([523, 659, 784, 1046, 1318], .09); show(() => sheetHTML(d.isNew ? 'A new friend!' : 'An old friend', `<div class="mid"><div class="hero">${helperSVG(HELPER[d.id], G.grown(d.id))}</div><p class="big">${HELPER[d.id].name}</p><p>${HELPER[d.id].about}</p><p>${d.isNew ? PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[0]) + '.' : 'You already know each other, so it grew fonder of you.'}</p><button class="btn ok" data-a="helpers">See helpers</button></div>`)); }
-    if (type === 'grew') setTimeout(() => { tune([392, 523, 659, 784, 1046], .1); show(() => sheetHTML('Look who grew up!', `<div class="mid"><div class="hero">${helperSVG(HELPER[d.id], d.st)}</div><p class="big">${STAGE_NAMES[d.st]} ${HELPER[d.id].name}</p><p>${PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[d.st])}.</p><button class="btn ok" data-a="helpers">Lovely</button></div>`)); }, 50);
+    if (type === 'hatch') { tune([523, 659, 784, 1046, 1318], .09); show(() => sheetHTML(d.isNew ? 'A new friend!' : 'An old friend', `<div class="mid"><div class="hero">${helperPic(d.id, G.grown(d.id))}</div><p class="big">${HELPER[d.id].name}</p><p>${HELPER[d.id].about}</p><p>${d.isNew ? PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[0]) + '.' : 'You already know each other, so it grew fonder of you.'}</p><button class="btn ok" data-a="helpers">See helpers</button></div>`)); }
+    if (type === 'grew') setTimeout(() => { tune([392, 523, 659, 784, 1046], .1); show(() => sheetHTML('Look who grew up!', `<div class="mid"><div class="hero">${helperPic(d.id, d.st)}</div><p class="big">${STAGE_NAMES[d.st]} ${HELPER[d.id].name}</p><p>${PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[d.st])}.</p><button class="btn ok" data-a="helpers">Lovely</button></div>`)); }, 50);
     if (type === 'moved') setTimeout(() => show(house), 0);
     if (type === 'missing') { blip(180, .1); toast('Still cooking that one up'); }
     if (type === 'noenergy') show(() => sheetHTML('Out of energy', `<p>One energy returns every ${TUNE.energySecs} seconds, even while the game is closed.</p><button class="btn" data-a="buy" data-w="energy">${icon.energy()} 100 for ${icon.gems()} ${G.energyPrice()}</button>`));
@@ -159,18 +153,18 @@
     const s = S(), r = G.nextReno(), st = G.stage(), m = G.mastered(), last = s.stage === STAGES.length - 1;
     const next = r ? `<div class="row"><div class="g"><b class="big">${r.name}</b><span class="bar"><i style="width:${Math.min(100, s.coins / r.cost * 100)}%"></i></span></div><button class="btn ok" data-a="reno" ${s.coins < r.cost ? 'disabled' : ''}>${icon.coins()} ${r.cost}</button></div>`
       : G.canMove() ? `<button class="btn ok" data-a="move">Pack up for ${STAGES[s.stage + 1].name}</button>` : last && m === 8 ? '<p class="big">The whole lantern road is lit. Keep the kitchen open as long as you like.</p>' : `<p class="big">${m < 8 ? 'Repairs are done. Now serve every recipe once.' : 'Everything is ready. Finish today’s customers to travel on.'}</p>`;
-    sheetHTML(st.name, `<p>${st.place}. ${st.blurb}</p>${sceneSVG(s.stage, s.renos)}${next}<div class="row"><div class="g">Repairs ${s.renos.length} of 8. Recipes served ${m} of 8.</div></div><p>Each repair adds a recipe to the menu.</p><h3 class="chain">The lantern road</h3>${STAGES.map((x, i) => `<div class="row"><div class="g"><b>${x.name}</b><br>${x.place}</div>${i < s.stage ? 'Finished' : i === s.stage ? 'You are here' : 'Ahead'}</div>`).join('')}`);
+    sheetHTML(st.name, `<p>${st.place}. ${st.blurb}</p>${sceneHTML(s.stage, s.renos, freshReno)}${next}<div class="row"><div class="g">Repairs ${s.renos.length} of 8. Recipes served ${m} of 8.</div></div><p>Each repair adds a recipe to the menu.</p><h3 class="chain">The lantern road</h3>${STAGES.map((x, i) => `<div class="row"><div class="g"><b>${x.name}</b><br>${x.place}</div>${i < s.stage ? `<button class="btn alt" data-a="visit" data-i="${i}">Visit</button>` : i === s.stage ? 'You are here' : 'Ahead'}</div>`).join('')}`);
   }
   function book() {
     const s = S(), tabs = `<div class="tabs"><button class="${tab === 'items' ? 'on' : ''}" data-a="tab" data-w="items">Ingredients</button>${STAGES.map((x, i) => i <= s.stage ? `<button class="${tab === i ? 'on' : ''}" data-a="tab" data-w="${i}">${x.name}</button>` : '').join('')}</div>`;
     const claimable = Object.keys(s.found).filter(k => !s.claimed[k]).length;
     const claim = claimable ? `<button class="btn ok" data-a="claimfound">Collect gems for ${claimable} new discoveries</button>` : '';
     let b;
-    if (tab === 'items') b = Object.keys(CHAINS).filter(c => !CHAINS[c].use && (FOOD.includes(c) || STAGES.findIndex(x => x.id === c) <= s.stage)).map(c => `<h3 class="chain">${CHAINS[c].name}</h3><div class="tiles">${CHAINS[c].items.map((x, k) => { const f = s.found[`${c}_${k + 1}`]; return `<div class="tile ${f ? s.claimed[`${c}_${k + 1}`] ? '' : 'new' : 'no'}" style="--t:${tint(c)}" title="${f ? x[0] : 'Not found yet'}">${foodPic(c, k + 1)}</div>`; }).join('')}</div>`).join('');
+    if (tab === 'items') b = Object.keys(CHAINS).filter(c => !CHAINS[c].use && (FOOD.includes(c) || STAGES.findIndex(x => x.id === c) <= s.stage)).map(c => `<h3 class="chain">${CHAINS[c].name}</h3><div class="tiles">${CHAINS[c].items.map((x, k) => { const f = s.found[`${c}_${k + 1}`]; return f ? `<button class="tile ${s.claimed[`${c}_${k + 1}`] ? '' : 'new'}" style="--t:${tint(c)}" data-a="zoom" data-w="item_${c}_${k + 1}" data-n="${esc(x[0])}">${foodPic(c, k + 1)}</button>` : '<div class="tile no" title="Not found yet">?</div>'; }).join('')}</div>`).join('');
     else b = Object.values(RECIPES).filter(r => r.stage === tab).map(r => recHTML(r)).join('');
     sheetHTML('Recipe book', claim + b, tabs);
   }
-  const recHTML = r => { const open = r.stage < S().stage || G.recipeOpen(r), sv = S().served[r.id]; return `<div class="rec"><div class="plate ${open ? '' : 'tile no'}">${dishPic(r.id)}</div><div><b class="num">${open ? r.name : 'Not on the menu yet'}</b> ${sv ? `<small>served ${sv}</small>` : ''}${open ? `<div class="needs"><span class="w">${wareSVG(r.ware)}</span>${r.needs.map(([c, l]) => `<span class="want" style="--t:${tint(c)}">${foodPic(c, l)}</span>`).join('+')}<span>${r.needs.map(([c, l]) => CHAINS[c].items[l - 1][0]).join(', ')}</span></div>` : '<div class="needs">Repair the restaurant or play more days</div>'}</div></div>`; };
+  const recHTML = r => { const open = r.stage < S().stage || G.recipeOpen(r), sv = S().served[r.id]; return `<div class="rec">${open ? `<button class="plate" data-a="zoom" data-w="dish_${r.id}" data-n="${esc(r.name)}">${dishPic(r.id)}</button>` : '<div class="plate tile no">?</div>'}<div><b class="num">${open ? r.name : 'Not on the menu yet'}</b> ${sv ? `<small>served ${sv}</small>` : ''}${open ? `<div class="needs"><span class="w">${pic('ware_' + r.ware, WARES[r.ware].name)}</span>${r.needs.map(([c, l]) => `<span class="want" style="--t:${tint(c)}">${foodPic(c, l)}</span>`).join('+')}<span>${r.needs.map(([c, l]) => CHAINS[c].items[l - 1][0]).join(', ')}</span></div>` : '<div class="needs">Repair the restaurant or play more days</div>'}</div></div>`; };
   const wareSheet = w => () => sheetHTML(WARES[w].name, G.openRecipes().filter(r => r.ware === w).map(recHTML).join('') || '<p>Nothing on the menu uses this yet. Repairs add new recipes.</p>');
   const wantSheet = w => () => {
     if (w.dish) { const r = RECIPES[w.dish]; return sheetHTML(r.name, recHTML(r) + `<p>Drag these into the ${WARES[r.ware].name.toLowerCase()}. It starts on its own once everything is in.</p>`); }
@@ -179,14 +173,14 @@
   };
   let shelfSel = -1;
   function shelf() {
-    const s = S(); sheetHTML('Pantry shelf', `<p>${s.storage.length} of ${s.slots} spaces used. Tap to take something out. To merge two parts here, turn on merging first.</p><button class="btn ${shelfSel === -1 ? 'alt' : 'ok'}" data-a="shelfmode">${shelfSel === -1 ? 'Merge parts' : 'Done merging'}</button><div class="tiles" style="margin-top:12px">${Array.from({ length: s.slots }, (_, k) => { const it = s.storage[k]; return it ? `<button class="tile ${shelfSel === k ? 'new' : ''}" data-a="unstore" data-i="${k}" style="--t:${it.t === 'g' ? '#f3cd86' : it.t === 'f' ? tint(it.c) : '#fff'}">${it.t === 'g' ? pic('gen_' + it.c, emo(GENS[it.c].icon)) : it.t === 'd' ? dishPic(it.c) : it.t === 'b' ? icon.chest() : foodPic(it.c, it.l)}${it.t === 'g' ? `<span class="lv">${it.l}</span>` : ''}</button>` : '<div class="tile no"></div>'; }).join('')}</div>${s.slots < TUNE.storageMax ? `<p></p><button class="btn" data-a="buy" data-w="slot">Add a space ${icon.gems()} 20</button>` : ''}`);
+    const s = S(); sheetHTML('Pantry shelf', `<p>${s.storage.length} of ${s.slots} spaces used. Tap to take something out. To merge two parts here, turn on merging first.</p><button class="btn ${shelfSel === -1 ? 'alt' : 'ok'}" data-a="shelfmode">${shelfSel === -1 ? 'Merge parts' : 'Done merging'}</button><div class="tiles" style="margin-top:12px">${Array.from({ length: s.slots }, (_, k) => { const it = s.storage[k]; return it ? `<button class="tile ${shelfSel === k ? 'new' : ''}" data-a="unstore" data-i="${k}" style="--t:${it.t === 'g' ? '#f3cd86' : it.t === 'f' ? tint(it.c) : '#fff'}">${it.t === 'g' ? genPic(it.c) : it.t === 'd' ? dishPic(it.c) : it.t === 'b' ? icon.chest() : foodPic(it.c, it.l)}${it.t === 'g' ? `<span class="lv">${it.l}</span>` : ''}</button>` : '<div class="tile no"></div>'; }).join('')}</div>${s.slots < TUNE.storageMax ? `<p></p><button class="btn" data-a="buy" data-w="slot">Add a space ${icon.gems()} 20</button>` : ''}`);
   }
   function helpers() {
     const s = S(), n = Object.keys(s.helpers).length, bi = G.berryCell(), berry = bi >= 0 ? s.board[bi] : null;
     sheetHTML('Hearthlings', `<p>${n} of ${HELPERS.length} found. Merge eggs to hatch them. Up to three can work in the kitchen, and serving customers or eating wild berries helps them grow.</p>` + HELPERS.map(h => {
       if (!(h.id in s.helpers)) return `<div class="row"><div class="tile no hp">?</div><div class="g"><b>Not met yet</b><br>${h.home <= s.stage ? 'Its eggs can turn up now' : 'Lives near ' + STAGES[h.home].place}</div></div>`;
       const st = G.grown(h.id), p = s.helpers[h.id], on = s.team.includes(h.id), P = PERKS[h.perk];
-      return `<div class="row"><div class="hp">${helperSVG(h, st)}</div><div class="g"><b>${STAGE_NAMES[st]} ${h.name}</b><br>${P.text(P.by[st])}${st < 2 ? `<span class="bar"><i style="width:${(p - GROW[st]) / (GROW[st + 1] - GROW[st]) * 100}%"></i></span>` : ''}</div><div class="two"><button class="btn ${on ? 'ok' : 'alt'}" data-a="team" data-w="${h.id}">${on ? 'Working' : 'Resting'}</button>${st < 2 && berry ? `<button class="btn" data-a="feed" data-w="${h.id}">Feed <span class="bi">${berrySVG(berry.l)}</span></button>` : ''}</div></div>`; }).join(''));
+      return `<div class="row"><button class="hp" data-a="ages" data-w="${h.id}" aria-label="See ${h.name} up close">${helperPic(h.id, st)}</button><div class="g"><b>${STAGE_NAMES[st]} ${h.name}</b><br>${P.text(P.by[st])}${st < 2 ? `<span class="bar"><i style="width:${(p - GROW[st]) / (GROW[st + 1] - GROW[st]) * 100}%"></i></span>` : ''}</div><div class="two"><button class="btn ${on ? 'ok' : 'alt'}" data-a="team" data-w="${h.id}">${on ? 'Working' : 'Resting'}</button>${st < 2 && berry ? `<button class="btn" data-a="feed" data-w="${h.id}">Feed <span class="bi">${foodPic('wild', berry.l)}</span></button>` : ''}</div></div>`; }).join(''));
   }
   function goals() {
     const s = S(); sheetHTML('Goals', `<p>A new list arrives in ${time(s.goals.end - Date.now())}.</p>` + GOALS.map(g => { const n = Math.min(g.n, s.goals.n[g.id] || 0), got = s.goals.got[g.id]; return `<div class="row"><div class="g"><b>${g.text.replace('{n}', g.n)}</b><span class="bar"><i style="width:${n / g.n * 100}%"></i></span>${giftHTML(g.gift)}</div>${got ? 'Claimed' : `<button class="btn ok" data-a="goal" data-w="${g.id}" ${n < g.n ? 'disabled' : ''}>${n < g.n ? `${n}/${g.n}` : 'Claim'}</button>`}</div>`; }).join(''));
@@ -194,19 +188,20 @@
   function ledger() {
     const s = S(), rdy = G.ledgerReady(); sheetHTML('Supper ledger', `<p>Every ${LEDGER_STEP} customers served fills a line. It is free, and a new page starts when this one is full.</p>${rdy > 0 ? `<button class="btn ok" data-a="ledgerclaim">Collect ${rdy} reward${rdy > 1 ? 's' : ''}</button>` : ''}${LEDGER.map((r, i) => { const need = (i + 1) * LEDGER_STEP; return `<div class="row"><b class="num" style="width:30px">${i + 1}</b><div class="g">${giftHTML(r)}</div>${i < s.ledger.taken ? 'Collected' : s.ledger.pts >= need ? 'Ready' : `${Math.max(0, need - s.ledger.pts)} to go`}</div>`; }).join('')}`);
   }
-  const cardPic = (s, c) => pic(`card_${s + 1}_${c + 1}`, emo(CARDS[s][1][c]));
-  function cards() { const s = S(); sheetHTML('Postcards', '<p>Customers sometimes leave postcards. Finish a set for 40 gems and 100 energy. Spares turn into coins.</p>' + CARDS.map((x, k) => `<h3 class="chain">${x[0]}${s.setsDone.includes(k) ? ' (finished)' : ''}</h3><div class="cards">${x[1].map((_, c) => s.cards[k + '_' + c] ? `<div class="card">${cardPic(k, c)}</div>` : '<div class="card no">?</div>').join('')}</div>`).join('')); }
+  const cardPic = (s, c) => pic(`card_${s + 1}_${c + 1}`, CARDS[s][1][c]);
+  function cards() { const s = S(); sheetHTML('Postcards', '<p>Customers sometimes leave postcards. Finish a set for 40 gems and 100 energy. Spares turn into coins.</p>' + CARDS.map((x, k) => `<h3 class="chain">${x[0]}${s.setsDone.includes(k) ? ' (finished)' : ''}</h3><div class="cards">${x[1].map((_, c) => s.cards[k + '_' + c] ? `<button class="card" data-a="zoom" data-w="card_${k + 1}_${c + 1}" data-n="${esc(CARDS[k][1][c])}">${cardPic(k, c)}</button>` : '<div class="card no">?</div>').join('')}</div>`).join('')); }
   function shop() {
     const g = G.shopState(), row = (t, sub, w, price, dis) => `<div class="row"><div class="g"><b>${t}</b><br>${sub}</div><button class="btn ${w === 'gift' ? 'ok' : ''}" data-a="buy" data-w="${w}" ${dis ? 'disabled' : ''}>${price}</button></div>`;
     sheetHTML('Shop', '<p>Everything here uses coins and gems you earn by playing.</p>' + row('Daily gift', giftHTML({ energy: 30, gems: 5, tickets: 1 }), 'gift', g.gift ? 'Tomorrow' : 'Free', g.gift) + row('100 energy', 'Price resets each day', 'energy', `${icon.gems()} ${G.energyPrice()}`) + row('Treasure chest', 'Free ingredients and boosts', 'chest', `${icon.gems()} 25`) + row('3 quick-cook tickets', 'Finish a dish at once', 'tickets', `${icon.gems()} 15`) + row('Mystery part', 'A piece of one of your generators', 'part', `${icon.coins()} 300`));
   }
-  const btnSVG = (l, c = '') => pic('button_' + l, `<svg viewBox="0 0 40 40" class="pic ${c}"><circle cx="20" cy="20" r="18" fill="${BUTTONS[l - 1][1]}" stroke="#0004" stroke-width="2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#fff8" stroke-width="2"/>${(l % 2 ? [[16, 20], [24, 20]] : [[16, 16], [24, 16], [16, 24], [24, 24]]).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#0008"/>`).join('')}<text x="20" y="38" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="#0009" stroke-width="2.4" paint-order="stroke">${l}</text></svg>`);
+  const btnPic = l => pic('button_' + l, BUTTONS[l - 1][0]) + `<span class="lv">${l}</span>`;
   function tin() {
-    const s = S(), t = s.tin; sheetHTML('Button tin', `<p>Tap two matching buttons. Each match uses one thread, and a new button rolls into the gap. ${icon.thread()} <b>${s.thread}</b></p><div class="tin">${t.cells.map((l, i) => `<button class="${tinSel === i ? 'sel' : ''}" data-a="tincell" data-i="${i}" aria-label="${BUTTONS[l - 1][0]}">${btnSVG(l)}</button>`).join('')}</div><div class="prizes">${Object.keys(TIN_PRIZES).map(l => `<div class="${t.won[l] ? 'got' : ''}">${btnSVG(+l, 'b')}${giftHTML(TIN_PRIZES[l])}</div>`).join('')}</div><p>Prizes refill after you make the moon button. Tin ${t.round}.</p>`);
+    const s = S(), t = s.tin; sheetHTML('Button tin', `<p>Tap two matching buttons. Each match uses one thread, and a new button rolls into the gap. ${icon.thread()} <b>${s.thread}</b></p><div class="tin">${t.cells.map((l, i) => `<button class="${tinSel === i ? 'sel' : ''}" data-a="tincell" data-i="${i}" aria-label="${BUTTONS[l - 1][0]}">${btnPic(l)}</button>`).join('')}</div><div class="prizes">${Object.keys(TIN_PRIZES).map(l => `<div class="${t.won[l] ? 'got' : ''}"><span class="b">${btnPic(+l)}</span>${giftHTML(TIN_PRIZES[l])}</div>`).join('')}</div><p>Prizes refill after you make the moon button. Tin ${t.round}.</p>`);
   }
   function night() { const s = S(); sheetHTML(`Day ${s.day} is done`, `<p>You served all ${s.dayTotal} customers. Here is tonight’s basket.</p><div class="row">${giftHTML(G.dayGift())}</div><button class="btn ok" data-a="nextday">Open for day ${s.day + 1}</button>`); }
   function feverInfo() { const f = S().fever; sheetHTML('Stove fever', f ? `<p>Serve customers to stoke the stove. Each level brings a gift and makes new dishes cook faster.</p><p class="big">Level ${f.tier} of 3. ${time(Math.max(0, f.end - Date.now()))} left.</p>` : '<p>The stove is resting.</p>'); }
-  let armed = false;
+  let armed = false, back = null;
+  const ages = id => () => { const h = HELPER[id], st = G.grown(id), P = PERKS[h.perk]; sheetHTML(h.name, `<div class="hero">${helperPic(id, st)}</div><p>${h.about} ${P.text(P.by[st])}.</p><div class="ages">${STAGE_NAMES.map((n, i) => `<div>${i <= st ? helperPic(id, i) : '<div class="tile no">?</div>'}<b>${n}</b></div>`).join('')}</div><button class="btn" data-a="back">Back</button>`); };
   function settings() { const box = modal.querySelector('textarea'), v = box ? box.value : ''; sheetHTML('Settings', `<div class="row"><div class="g"><b>Sound</b></div><button class="btn alt" data-a="sound">${S().sound ? 'On' : 'Off'}</button></div><p></p><b>Move your game to another device</b><p>The game saves on this device by itself. To move it, copy the code, then paste it on the other device.</p><textarea id="code" aria-label="Save code"></textarea><p id="codemsg"></p><button class="btn ok" data-a="copy">Copy my code</button> <button class="btn alt" data-a="load">Load this code</button><div class="row" style="margin-top:16px"><div class="g"><b>Start over</b><br>Erases this game.</div><button class="btn" data-a="reset">${armed ? 'Tap again to erase' : 'Erase'}</button></div>`); $('#code').value = v; }
 
   /* ---------- buttons ---------- */
@@ -214,11 +209,11 @@
     if (e.target === modal) return close(); const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, w = b.dataset.w, s = S(); lastTouch = Date.now(); blip(480, .04);
     if (a !== 'reset') armed = false;
     ({
-      close, house: () => show(house), book: () => show(book), shelf: () => { shelfSel = -1; show(shelf); }, goals: () => show(goals), shop: () => show(shop), cards: () => show(cards), ledger: () => show(ledger), settings: () => show(settings), fever: () => show(feverInfo),
+      close, house: () => show(house), book: () => show(book), shelf: () => { shelfSel = -1; show(shelf); }, goals: () => show(goals), shop: () => show(shop), cards: () => show(cards), zoom: () => { const f = sheet, id = w, n = b.dataset.n; show(() => sheetHTML(esc(n), `<div class="zoom ${id.startsWith('card') ? 'pc' : ''}">${pic(id, n)}</div><button class="btn" data-a="back">Back</button>`)); back = f; }, back: () => { const f = back; f ? show(f) : close(); }, ages: () => { const f = sheet; show(ages(w)); back = f; }, visit: () => { const f = sheet, i = +b.dataset.i; show(() => sheetHTML(STAGES[i].name, `${sceneHTML(i, RENOS.map(r => r[0]))}<p>${STAGES[i].place}. ${STAGES[i].blurb}</p><button class="btn" data-a="back">Back</button>`)); back = f; }, ledger: () => show(ledger), settings: () => show(settings), fever: () => show(feverInfo),
       tin: () => { tinSel = -1; G.tinInit(); show(tin); }, parcel: G.openParcel, tidy: () => { sel = -1; G.tidy(); }, helpers: () => show(helpers), team: () => G.toggleTeam(w), feed: () => G.feed(w), serve: () => G.serve(+b.dataset.id), endday: () => show(night),
       nextday: () => { close(); G.endDay(); }, want: () => show(wantSheet(s.orders.find(o => o.id == b.dataset.o).wants[b.dataset.i])),
       sell: () => { G.sell(sel); sel = -1; }, store: () => { G.store(sel); }, skip: () => G.skipCook(sel), ware: () => show(wareSheet(w)),
-      reno: () => G.renovate(), move: () => G.moveOn(), tab: () => { tab = w === 'items' ? w : +w; modal.querySelector('.body').scrollTop = 0; book(); }, claimfound: () => G.claimAllFound(() => true),
+      reno: () => { const r = G.nextReno(); freshReno = r && r.key; if (G.renovate()) modal.querySelector('.body')?.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => freshReno = '', 900); }, move: () => G.moveOn(), tab: () => { tab = w === 'items' ? w : +w; modal.querySelector('.body').scrollTop = 0; book(); }, claimfound: () => G.claimAllFound(() => true),
       goal: () => G.claimGoal(w), ledgerclaim: G.claimLedger, buy: () => G.buy(w),
       shelfmode: () => { shelfSel = shelfSel === -1 ? -2 : -1; shelf(); },
       unstore: () => { const i = +b.dataset.i; if (shelfSel === -1) G.unstore(i); else if (shelfSel === -2) { shelfSel = i; shelf(); } else { if (shelfSel !== i && G.same(s.storage[shelfSel], s.storage[i])) { G.mergeStored(shelfSel, i); tune([440, 660]); shelfSel = -2; } else shelfSel = shelfSel === i ? -2 : i; shelf(); } },
@@ -239,6 +234,19 @@
     if (s.board[sel]?.t === 'w' && s.board[sel].cook) drawInfo();
     if (Date.now() - lastTouch > 7000 && !sheet) { lastTouch = Date.now() - 3000; for (let i = 0; i < CELLS; i++) { const j = s.board.findIndex((x, k) => k > i && G.same(s.board[i], x)); if (j > 0) { [i, j].forEach(k => { const el = cells[k].firstElementChild; el?.classList.remove('hint'); void el?.offsetWidth; el?.classList.add('hint'); }); break; } } }
   }
-  buildBoard(); G.init(); draw(); fit(); coach(); second(); setInterval(second, 1000); document.fonts?.ready.then(() => { fit(); coach(); });
+  /* Pictures the player can meet soon, most urgent first */
+  function soon() {
+    const s = S(), open = Object.keys(CHAINS).filter(c => CHAINS[c].use || G.chainOpen(c)), up = c => CHAINS[c].items.map((_, k) => `item_${c}_${k + 1}`);
+    return { now: [...sceneIds(s.stage, s.renos), ...[...ART_IDS].filter(i => i.startsWith('ui_')), ...[...document.querySelectorAll('#app img')].map(i => i.src.match(/assets\/(\w+)\.png/)?.[1])],
+      later: [...FOLK.map(f => 'folk_' + f.id), ...open.flatMap(up), ...Object.keys(GENS).filter(G.genOpen).map(k => 'gen_' + k), ...Object.keys(WARES).map(k => 'ware_' + k), ...G.openRecipes().map(r => 'dish_' + r.id), ...Object.keys(s.helpers).map(id => `helper_${id}_${G.grown(id) + 1}`), ...BUTTONS.map((_, k) => 'button_' + (k + 1)), G.nextReno() && `scene_${G.stage().id}_${G.nextReno().key}`] };
+  }
+  let ahead = ''; const lookAhead = () => { const k = [S().day, S().stage, S().renos.length].join(); if (k !== ahead) { ahead = k; Art.want(soon().later); } };
+  async function boot() {
+    const el = $('#boot'); el.querySelector('.bootart').innerHTML = pic('helper_butterbun_1', 'Butterbun'); const ids = [...new Set(soon().now.filter(Boolean))]; let n = 0;
+    ids.forEach(id => Art.want([id]).then(() => { el.querySelector('i').style.width = ++n / ids.length * 100 + '%'; }));
+    await Promise.race([Art.want(ids), new Promise(r => setTimeout(r, 12000))]); el.classList.add('off'); setTimeout(() => el.remove(), 450); fit(); coach(); setTimeout(lookAhead, 600); setInterval(lookAhead, 5000);
+  }
+  if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  buildBoard(); G.init(); draw(); fit(); boot(); coach(); second(); setInterval(second, 1000); document.fonts?.ready.then(() => { fit(); coach(); });
   document.addEventListener('contextmenu', e => { if (e.target.closest('#app')) e.preventDefault(); });
 }
