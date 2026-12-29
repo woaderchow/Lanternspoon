@@ -27,12 +27,13 @@
   const time = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h > 47 ? `${Math.floor(h / 24)} days` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
 
   /* ---------- main screen ---------- */
+  const set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
   function drawHud() {
     const s = S();
-    $('#hud').innerHTML = `<div class="day num">Day ${s.day}<small>${s.dayServed} of ${s.dayTotal} served</small></div>
+    set($('#hud'), `<div class="day num">Day ${s.day}<small>${s.dayServed} of ${s.dayTotal} served</small></div>
       <button class="res num" data-a="shop" aria-label="Energy">${icon.energy()}<span id="en">${s.energy}</span><small id="ew"></small></button>
       <div class="res num">${icon.coins()}${s.coins}</div><button class="res num" data-a="shop" aria-label="Gems">${icon.gems()}${s.gems}</button>
-      <button class="gear" data-a="settings" aria-label="Settings"><i></i><i></i><i></i></button>`;
+      <button class="gear" data-a="settings" aria-label="Settings"><i></i><i></i><i></i></button>`);
   }
   function drawCustomers() {
     const s = S(), el = $('#customers'), x = el.scrollLeft;
@@ -44,14 +45,14 @@
   }
   function drawEvents() {
     const s = S(), f = s.fever, L = G.ledgerReady();
-    $('#events').innerHTML = (s.parcels.length ? `<button class="chip go" data-a="parcel">${icon.chest()} Parcels ${s.parcels.length}</button>` : '')
+    set($('#events'), (s.parcels.length ? `<button class="chip go" data-a="parcel">${icon.chest()} Parcels ${s.parcels.length}</button>` : '')
       + (f ? `<button class="chip hot" data-a="fever">Stove fever ${f.tier}<span class="bar"><i style="width:${f.tier > 2 ? 100 : f.pts / (4 + f.tier * 3) * 100}%"></i></span></button>` : '')
-      + `<button class="chip" data-a="tidy">Tidy</button><button class="chip" data-a="tin">${icon.thread()} Button tin ${s.thread}</button><button class="chip ${L > 0 ? 'go' : ''}" data-a="ledger">Supper ledger</button><button class="chip" data-a="cards">${icon.pack()} Postcards</button>`;
+      + `<button class="chip" data-a="tidy">Tidy</button><button class="chip" data-a="tin">${icon.thread()} Button tin ${s.thread}</button><button class="chip ${L > 0 ? 'go' : ''}" data-a="ledger">Supper ledger</button><button class="chip" data-a="cards">${icon.pack()} Postcards</button>`);
   }
   function drawNav() {
     const s = S(), r = G.nextReno(), goals = GOALS.filter(g => !s.goals.got[g.id] && (s.goals.n[g.id] || 0) >= g.n).length, nw = Object.keys(s.found).filter(k => !s.claimed[k]).length;
     const b = (a, t, d) => `<button data-a="${a}">${pic('ui_nav_' + a, '', 'nv')}<span>${t}</span>${d || ''}</button>`, n = x => x ? `<span class="dot">${x}</span>` : '';
-    $('#nav').innerHTML = b('house', 'Restaurant', (r && s.coins >= r.cost) || G.canMove() ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', 'Recipes', n(nw)) + b('shelf', 'Pantry', s.storage.length ? `<span class="dot" style="background:#2c6e86">${s.storage.length}</span>` : '') + b('helpers', 'Helpers') + b('goals', 'Goals', n(goals)) + b('shop', 'Shop', n(G.shopState().gift ? 0 : 1));
+    set($('#nav'), b('house', 'Restaurant', (r && s.coins >= r.cost) || G.canMove() ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', 'Recipes', n(nw)) + b('shelf', 'Pantry', s.storage.length ? `<span class="dot" style="background:#2c6e86">${s.storage.length}</span>` : '') + b('helpers', 'Helpers') + b('goals', 'Goals', n(goals)) + b('shop', 'Shop', n(G.shopState().gift ? 0 : 1)));
   }
   const cells = [];
   function buildBoard() { for (let i = 0; i < CELLS; i++) { const d = document.createElement('div'); d.className = 'cell' + ((i % COLS + Math.floor(i / COLS)) % 2 ? ' alt' : ''); d.dataset.i = i; board.append(d); cells.push(d); } }
@@ -62,7 +63,8 @@
   }
   function drawInfo() {
     const it = S().board[sel], el = $('#info');
-    if (!it) { el.innerHTML = `<div class="t"><b>${G.stage().name}</b>Tap a basket for ingredients, then drag matching pairs together.</div>`; return; }
+    if (!it && G.sold) { el.innerHTML = `<div class="t"><b>Sold for ${G.sold.n}</b>Changed your mind?</div><button class="btn alt" data-a="undo">Undo</button>`; return; }
+    if (!it) { el.innerHTML = `<div class="t"><b>${G.stage().name}</b>Tap or hold a basket for ingredients, then drag matching pairs together.</div>`; return; }
     let n = '', d = '', b = '';
     if (it.t === 'f') { const c = CHAINS[it.c], nx = c.items[it.l]; n = c.items[it.l - 1][0]; d = it.c === 'egg' ? it.l < 4 ? 'Merge two alike. The fourth egg hatches.' : 'It is stirring! Tap again to hatch.' : c.use ? `Tap again to collect ${c.use[it.l - 1]}. Merge first for more.` : `${c.name}, step ${it.l} of ${c.items.length}. ${nx ? `Two make: ${nx[0]}` : 'Fully grown.'}`; }
     if (it.t === 'd') { n = RECIPES[it.c].name; d = 'Ready to serve.'; }
@@ -78,7 +80,9 @@
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
   function fit() { const w = $('#boardWrap'), c = Math.floor(Math.min((w.clientWidth - 12) / COLS, (w.clientHeight - 12) / ROWS)); document.documentElement.style.setProperty('--cell', Math.max(24, c) + 'px'); }
-  addEventListener('resize', fit);
+  let fitT; const refit = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fit(); coach(); }); };
+  new ResizeObserver(refit).observe($('#boardWrap')); addEventListener('orientationchange', () => { dropGhost(); refit(); });
+  ['gesturestart', 'dblclick'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 
   /* ---------- tutorial ---------- */
   function coach() {
@@ -90,16 +94,30 @@
   /* ---------- touch ---------- */
   let dr = null;
   const cellAt = (x, y) => { const r = board.getBoundingClientRect(), s = r.width / COLS, c = Math.floor((x - r.left) / s), w = Math.floor((y - r.top) / s); return c < 0 || w < 0 || c >= COLS || w >= ROWS ? -1 : w * COLS + c; };
-  board.addEventListener('pointerdown', e => { lastTouch = Date.now(); const i = cellAt(e.clientX, e.clientY); if (i < 0) return; board.setPointerCapture(e.pointerId); dr = { i, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  const lift = () => dr.type === 'touch' ? .78 : .55;
+  function dropGhost() { if (!dr) return; const d = dr; dr = null; if (d.g) { d.g.remove(); cells[d.i].style.opacity = ''; cells[d.o]?.classList.remove('over'); } }
+  board.addEventListener('pointerdown', e => {
+    lastTouch = Date.now(); if (e.button > 0) return; const i = cellAt(e.clientX, e.clientY); if (i < 0) return;
+    if (dr) { if (dr.g) return; const was = dr.i; dr = null; tap(was); } /* two quick fingers count as two taps */
+    try { board.setPointerCapture(e.pointerId); } catch (x) {} dr = { i, x: e.clientX, y: e.clientY, id: e.pointerId, type: e.pointerType }; const me = dr;
+    const again = () => { /* hold a basket to keep picking */
+      const g = S().board[me.i]; if (dr !== me || me.g || sheet || !g || g.t !== 'g' || g.l < GEN_MIN || S().energy < 1 || S().board.every(Boolean)) return;
+      me.held = 1; sel = me.i; G.tapGen(me.i); setTimeout(again, 170); };
+    setTimeout(again, 400);
+  });
+  function follow() { /* once per frame, so it keeps pace with 120 Hz screens */
+    if (!dr?.g) return; dr.wait = 0; const w = dr.w; dr.g.style.transform = `translate3d(${dr.px - w / 2}px,${dr.py - w * lift()}px,0)`;
+    const o = cellAt(dr.px, dr.py); if (o !== dr.o) { cells[dr.o]?.classList.remove('over'); cells[o]?.classList.add('over'); dr.o = o; }
+  }
   board.addEventListener('pointermove', e => {
-    if (!dr || e.pointerId !== dr.id || !S().board[dr.i]) return;
-    if (!dr.g && Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > 7) { dr.g = document.createElement('div'); dr.g.id = 'ghost'; dr.g.innerHTML = cells[dr.i].innerHTML; document.body.append(dr.g); cells[dr.i].style.opacity = .25; sel = dr.i; drawInfo(); }
-    if (dr.g) { dr.g.style.left = e.clientX + 'px'; dr.g.style.top = e.clientY + 'px'; const o = cellAt(e.clientX, e.clientY); if (o !== dr.o) { cells[dr.o]?.classList.remove('over'); cells[o]?.classList.add('over'); dr.o = o; } }
+    if (!dr || e.pointerId !== dr.id || !S().board[dr.i]) return; dr.px = e.clientX; dr.py = e.clientY;
+    if (!dr.g && Math.hypot(dr.px - dr.x, dr.py - dr.y) > (dr.type === 'mouse' ? 5 : 9)) { dr.g = document.createElement('div'); dr.g.id = 'ghost'; dr.g.innerHTML = cells[dr.i].innerHTML; document.body.append(dr.g); dr.w = dr.g.offsetWidth; cells[dr.i].style.opacity = .25; sel = dr.i; drawInfo(); follow(); }
+    else if (dr.g && !dr.wait) dr.wait = requestAnimationFrame(follow);
   });
   const end = e => {
-    if (!dr || e.pointerId !== dr.id) return; const d = dr; dr = null;
+    if (!dr || e.pointerId !== dr.id) return; if (dr.g && e.type === 'pointerup') { dr.px = e.clientX; dr.py = e.clientY; follow(); } const d = dr; dr = null;
     if (d.g) { d.g.remove(); cells[d.i].style.opacity = ''; cells[d.o]?.classList.remove('over'); if (e.type === 'pointerup' && d.o >= 0 && d.o !== d.i) { const r = G.drop(d.i, d.o); if (r) sel = d.o; } redraw(); return; }
-    if (e.type === 'pointerup') tap(d.i);
+    if (e.type === 'pointerup' && !d.held) tap(d.i);
   };
   board.addEventListener('pointerup', end); board.addEventListener('pointercancel', end);
   function tap(i) {
@@ -115,7 +133,7 @@
   function float(i, html) { const [x, y] = mid(i), d = document.createElement('div'); d.className = 'float'; d.style.cssText = `left:${x}px;top:${y - 14}px`; d.innerHTML = html; fx.append(d); setTimeout(() => d.remove(), 900); }
   const popCell = i => requestAnimationFrame(() => requestAnimationFrame(() => { const e = cells[i].firstElementChild; if (e) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } }));
   let ac;
-  function blip(f, len = .09, type = 'triangle', vol = .09, at = 0) { if (!S().sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); } catch (e) {} }
+  function blip(f, len = .09, type = 'triangle', vol = .09, at = 0) { if (!S().sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); } catch (e) {} }
   const tune = (a, gap = .07) => a.forEach((f, k) => blip(f, .2, 'triangle', .08, k * gap));
   const buzz = n => { try { if (S().sound) navigator.vibrate?.(n); } catch (e) {} };
   function toast(html) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = html; const t = $('#toasts'); if (t.lastElementChild?.innerHTML === d.innerHTML) return; t.append(d); while (t.children.length > 3) t.firstChild.remove(); setTimeout(() => d.remove(), 2300); }
@@ -161,13 +179,13 @@
     const claim = claimable ? `<button class="btn ok" data-a="claimfound">Collect gems for ${claimable} new discoveries</button>` : '';
     let b;
     if (tab === 'items') b = Object.keys(CHAINS).filter(c => !CHAINS[c].use && (FOOD.includes(c) || STAGES.findIndex(x => x.id === c) <= s.stage)).map(c => `<h3 class="chain">${CHAINS[c].name}</h3><div class="tiles">${CHAINS[c].items.map((x, k) => { const f = s.found[`${c}_${k + 1}`]; return f ? `<button class="tile ${s.claimed[`${c}_${k + 1}`] ? '' : 'new'}" style="--t:${tint(c)}" data-a="zoom" data-w="item_${c}_${k + 1}" data-n="${esc(x[0])}">${foodPic(c, k + 1)}</button>` : '<div class="tile no" title="Not found yet">?</div>'; }).join('')}</div>`).join('');
-    else b = Object.values(RECIPES).filter(r => r.stage === tab).map(r => recHTML(r)).join('');
+    else b = '<div class="duo">' + Object.values(RECIPES).filter(r => r.stage === tab).map(r => recHTML(r)).join('') + '</div>';
     sheetHTML('Recipe book', claim + b, tabs);
   }
   const recHTML = r => { const open = r.stage < S().stage || G.recipeOpen(r), sv = S().served[r.id]; return `<div class="rec">${open ? `<button class="plate" data-a="zoom" data-w="dish_${r.id}" data-n="${esc(r.name)}">${dishPic(r.id)}</button>` : '<div class="plate tile no">?</div>'}<div><b class="num">${open ? r.name : 'Not on the menu yet'}</b> ${sv ? `<small>served ${sv}</small>` : ''}${open ? `<div class="needs"><span class="w">${pic('ware_' + r.ware, WARES[r.ware].name)}</span>${r.needs.map(([c, l]) => `<span class="want" style="--t:${tint(c)}">${foodPic(c, l)}</span>`).join('+')}<span>${r.needs.map(([c, l]) => CHAINS[c].items[l - 1][0]).join(', ')}</span></div>` : '<div class="needs">Repair the restaurant or play more days</div>'}</div></div>`; };
-  const wareSheet = w => () => sheetHTML(WARES[w].name, G.openRecipes().filter(r => r.ware === w).map(recHTML).join('') || '<p>Nothing on the menu uses this yet. Repairs add new recipes.</p>');
+  const wareSheet = w => () => sheetHTML(WARES[w].name, '<div class="duo">' + G.openRecipes().filter(r => r.ware === w).map(recHTML).join('') + '</div><p>Repairs add new recipes to the menu.</p>');
   const wantSheet = w => () => {
-    if (w.dish) { const r = RECIPES[w.dish]; return sheetHTML(r.name, recHTML(r) + `<p>Drag these into the ${WARES[r.ware].name.toLowerCase()}. It starts on its own once everything is in.</p>`); }
+    if (w.dish) { const r = RECIPES[w.dish]; return sheetHTML(r.name, recHTML(r) + `<p>Drag these into the ${WARES[r.ware].name.toLowerCase()}. It starts on its own once everything is in.</p>${G.plan(r.id) ? `<button class="btn ok" data-a="cook" data-w="${r.id}">Cook it now</button>` : ''}`); }
     const c = CHAINS[w.c], g = Object.keys(GENS).find(k => GENS[k].out[w.c]);
     sheetHTML(c.items[w.l - 1][0], `<p>Comes from the ${GENS[g].name.toLowerCase()}. Merge up to step ${w.l}.</p><div class="tiles">${c.items.slice(0, w.l).map((x, k) => `<div class="tile" style="--t:${c.tint}">${foodPic(w.c, k + 1)}</div>`).join('')}</div>`);
   };
@@ -177,10 +195,10 @@
   }
   function helpers() {
     const s = S(), n = Object.keys(s.helpers).length, bi = G.berryCell(), berry = bi >= 0 ? s.board[bi] : null;
-    sheetHTML('Hearthlings', `<p>${n} of ${HELPERS.length} found. Merge eggs to hatch them. Up to three can work in the kitchen, and serving customers or eating wild berries helps them grow.</p>` + HELPERS.map(h => {
+    sheetHTML('Hearthlings', `<p>${n} of ${HELPERS.length} found. Merge eggs to hatch them. Up to three can work in the kitchen, and serving customers or eating wild berries helps them grow.</p><div class="duo">` + HELPERS.map(h => {
       if (!(h.id in s.helpers)) return `<div class="row"><div class="tile no hp">?</div><div class="g"><b>Not met yet</b><br>${h.home <= s.stage ? 'Its eggs can turn up now' : 'Lives near ' + STAGES[h.home].place}</div></div>`;
       const st = G.grown(h.id), p = s.helpers[h.id], on = s.team.includes(h.id), P = PERKS[h.perk];
-      return `<div class="row"><button class="hp" data-a="ages" data-w="${h.id}" aria-label="See ${h.name} up close">${helperPic(h.id, st)}</button><div class="g"><b>${STAGE_NAMES[st]} ${h.name}</b><br>${P.text(P.by[st])}${st < 2 ? `<span class="bar"><i style="width:${(p - GROW[st]) / (GROW[st + 1] - GROW[st]) * 100}%"></i></span>` : ''}</div><div class="two"><button class="btn ${on ? 'ok' : 'alt'}" data-a="team" data-w="${h.id}">${on ? 'Working' : 'Resting'}</button>${st < 2 && berry ? `<button class="btn" data-a="feed" data-w="${h.id}">Feed <span class="bi">${foodPic('wild', berry.l)}</span></button>` : ''}</div></div>`; }).join(''));
+      return `<div class="row"><button class="hp" data-a="ages" data-w="${h.id}" aria-label="See ${h.name} up close">${helperPic(h.id, st)}</button><div class="g"><b>${STAGE_NAMES[st]} ${h.name}</b><br>${P.text(P.by[st])}${st < 2 ? `<span class="bar"><i style="width:${(p - GROW[st]) / (GROW[st + 1] - GROW[st]) * 100}%"></i></span>` : ''}</div><div class="two"><button class="btn ${on ? 'ok' : 'alt'}" data-a="team" data-w="${h.id}">${on ? 'Working' : 'Resting'}</button>${st < 2 && berry ? `<button class="btn" data-a="feed" data-w="${h.id}">Feed <span class="bi">${foodPic('wild', berry.l)}</span></button>` : ''}</div></div>`; }).join('') + '</div>');
   }
   function goals() {
     const s = S(); sheetHTML('Goals', `<p>A new list arrives in ${time(s.goals.end - Date.now())}.</p>` + GOALS.map(g => { const n = Math.min(g.n, s.goals.n[g.id] || 0), got = s.goals.got[g.id]; return `<div class="row"><div class="g"><b>${g.text.replace('{n}', g.n)}</b><span class="bar"><i style="width:${n / g.n * 100}%"></i></span>${giftHTML(g.gift)}</div>${got ? 'Claimed' : `<button class="btn ok" data-a="goal" data-w="${g.id}" ${n < g.n ? 'disabled' : ''}>${n < g.n ? `${n}/${g.n}` : 'Claim'}</button>`}</div>`; }).join(''));
@@ -202,7 +220,18 @@
   function feverInfo() { const f = S().fever; sheetHTML('Stove fever', f ? `<p>Serve customers to stoke the stove. Each level brings a gift and makes new dishes cook faster.</p><p class="big">Level ${f.tier} of 3. ${time(Math.max(0, f.end - Date.now()))} left.</p>` : '<p>The stove is resting.</p>'); }
   let armed = false, back = null;
   const ages = id => () => { const h = HELPER[id], st = G.grown(id), P = PERKS[h.perk]; sheetHTML(h.name, `<div class="hero">${helperPic(id, st)}</div><p>${h.about} ${P.text(P.by[st])}.</p><div class="ages">${STAGE_NAMES.map((n, i) => `<div>${i <= st ? helperPic(id, i) : '<div class="tile no">?</div>'}<b>${n}</b></div>`).join('')}</div><button class="btn" data-a="back">Back</button>`); };
-  function settings() { const box = modal.querySelector('textarea'), v = box ? box.value : ''; sheetHTML('Settings', `<div class="row"><div class="g"><b>Sound</b></div><button class="btn alt" data-a="sound">${S().sound ? 'On' : 'Off'}</button></div><p></p><b>Move your game to another device</b><p>The game saves on this device by itself. To move it, copy the code, then paste it on the other device.</p><textarea id="code" aria-label="Save code"></textarea><p id="codemsg"></p><button class="btn ok" data-a="copy">Copy my code</button> <button class="btn alt" data-a="load">Load this code</button><div class="row" style="margin-top:16px"><div class="g"><b>Start over</b><br>Erases this game.</div><button class="btn" data-a="reset">${armed ? 'Tap again to erase' : 'Erase'}</button></div>`); $('#code').value = v; }
+  function settings() { const box = modal.querySelector('textarea'), v = box ? box.value : ''; sheetHTML('Settings', `<div class="row"><div class="g"><b>Sound</b></div><button class="btn alt" data-a="sound">${S().sound ? 'On' : 'Off'}</button></div><p></p><b class="big">Move your game to another device</b><p>Send yourself a link and open it on the other device. If you play from a Home Screen icon there, copy the code instead and paste it into this box.</p><button class="btn ok" data-a="send">Send a link</button> <button class="btn alt" data-a="copy">Copy my code</button><p></p><textarea id="code" aria-label="Save code" placeholder="Paste a code from your other device"></textarea><p id="codemsg"></p><button class="btn alt" data-a="load">Load this code</button><div class="row" style="margin-top:16px"><div class="g"><b>Start over</b><br>Erases this game.</div><button class="btn" data-a="reset">${armed ? 'Tap again to erase' : 'Erase'}</button></div>`); $('#code').value = v; }
+
+  /* ---------- moving between devices ---------- */
+  const say = t => { const m = $('#codemsg'); m ? m.textContent = t : toast(t); };
+  async function copyText(text, good) { /* Safari needs the clipboard call inside the tap itself */
+    try { if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then(t => new Blob([t], { type: 'text/plain' })) })]); else await navigator.clipboard.writeText(await text); say(good); }
+    catch (x) { const c = $('#code'); if (c) { c.value = await text; c.focus(); c.select(); } say('Press and hold the code, then choose Copy.'); }
+  }
+  let offered = null;
+  function offer(o) { offered = o; const line = x => `Day ${x.day}, ${STAGES[x.stage].name}`; show(() => sheetHTML('Load this game?', `<div class="row"><div class="g"><b>Arriving</b><br>${line(o)}</div></div><div class="row"><div class="g"><b>On this device now</b><br>${line(S())}</div></div><p>The arriving game will replace the one on this device.</p><button class="btn ok" data-a="adopt">Load it</button> <button class="btn alt" data-a="close">Keep this one</button>`)); }
+  async function fromLink() { if (!location.hash.startsWith('#LS1.')) return; const o = await G.peek(location.hash.slice(1)); history.replaceState(null, '', location.pathname + location.search); o ? offer(o) : toast('That link did not hold a whole game. Try copying the code instead'); }
+  addEventListener('hashchange', fromLink);
 
   /* ---------- buttons ---------- */
   document.addEventListener('click', e => {
@@ -212,6 +241,7 @@
       close, house: () => show(house), book: () => show(book), shelf: () => { shelfSel = -1; show(shelf); }, goals: () => show(goals), shop: () => show(shop), cards: () => show(cards), zoom: () => { const f = sheet, id = w, n = b.dataset.n; show(() => sheetHTML(esc(n), `<div class="zoom ${id.startsWith('card') ? 'pc' : ''}">${pic(id, n)}</div><button class="btn" data-a="back">Back</button>`)); back = f; }, back: () => { const f = back; f ? show(f) : close(); }, ages: () => { const f = sheet; show(ages(w)); back = f; }, visit: () => { const f = sheet, i = +b.dataset.i; show(() => sheetHTML(STAGES[i].name, `${sceneHTML(i, RENOS.map(r => r[0]))}<p>${STAGES[i].place}. ${STAGES[i].blurb}</p><button class="btn" data-a="back">Back</button>`)); back = f; }, ledger: () => show(ledger), settings: () => show(settings), fever: () => show(feverInfo),
       tin: () => { tinSel = -1; G.tinInit(); show(tin); }, parcel: G.openParcel, tidy: () => { sel = -1; G.tidy(); }, helpers: () => show(helpers), team: () => G.toggleTeam(w), feed: () => G.feed(w), serve: () => G.serve(+b.dataset.id), endday: () => show(night),
       nextday: () => { close(); G.endDay(); }, want: () => show(wantSheet(s.orders.find(o => o.id == b.dataset.o).wants[b.dataset.i])),
+      undo: G.undoSell, cook: () => { if (G.cookNow(w)) close(); },
       sell: () => { G.sell(sel); sel = -1; }, store: () => { G.store(sel); }, skip: () => G.skipCook(sel), ware: () => show(wareSheet(w)),
       reno: () => { const r = G.nextReno(); freshReno = r && r.key; if (G.renovate()) modal.querySelector('.body')?.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => freshReno = '', 900); }, move: () => G.moveOn(), tab: () => { tab = w === 'items' ? w : +w; modal.querySelector('.body').scrollTop = 0; book(); }, claimfound: () => G.claimAllFound(() => true),
       goal: () => G.claimGoal(w), ledgerclaim: G.claimLedger, buy: () => G.buy(w),
@@ -219,12 +249,18 @@
       unstore: () => { const i = +b.dataset.i; if (shelfSel === -1) G.unstore(i); else if (shelfSel === -2) { shelfSel = i; shelf(); } else { if (shelfSel !== i && G.same(s.storage[shelfSel], s.storage[i])) { G.mergeStored(shelfSel, i); tune([440, 660]); shelfSel = -2; } else shelfSel = shelfSel === i ? -2 : i; shelf(); } },
       tincell: () => { const i = +b.dataset.i; if (tinSel < 0) tinSel = i; else { const r = G.tinMerge(tinSel, i); if (r) { tune([400 + r.l * 60, 520 + r.l * 70], .05); tinSel = -1; } else tinSel = tinSel === i ? -1 : i; } tin(); },
       sound: () => { s.sound = !s.sound; G.done(); settings(); },
-      copy: () => { $('#code').value = G.pack(); $('#code').select(); const ok = () => $('#codemsg') && ($('#codemsg').textContent = 'Copied.'), no = () => $('#codemsg') && ($('#codemsg').textContent = 'Press and hold the code to copy it.'); navigator.clipboard ? navigator.clipboard.writeText($('#code').value).then(ok, no) : no(); },
-      load: () => { if (G.unpack($('#code').value)) { close(); toast('Game loaded'); } else $('#codemsg').textContent = 'That code did not work. Copy the whole code and try again.'; },
+      copy: () => copyText(G.packShort(), 'Code copied. Paste it into Settings on your other device.'),
+      send: async () => { const url = location.href.split(/[?#]/)[0] + '#' + await G.packShort(); if (navigator.share) { try { await navigator.share({ title: 'My Lanternspoon game', url }); return say('Open the link on your other device to carry on.'); } catch (x) { if (x.name === 'AbortError') return; } } copyText(Promise.resolve(url), 'Link copied. Open it on your other device.'); },
+      load: async () => { const o = await G.peek($('#code').value); o ? offer(o) : say('That code did not work. Copy the whole code and try again.'); },
+      adopt: () => { if (offered) { G.adopt(offered); offered = null; sel = -1; close(); toast('Welcome back! Your game is here'); } },
       reset: () => { if (!armed) { armed = true; settings(); } else { armed = false; G.reset(); sel = -1; close(); } },
     })[a]?.();
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) close(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && sheet) return close(); if (sheet || e.metaKey || e.ctrlKey || e.altKey) return;
+    const a = { t: 'tidy', p: 'parcel', r: 'house', b: 'book', h: 'helpers', g: 'goals' }[e.key.toLowerCase()]; if (a) document.querySelector(`#app [data-a=${a}]`)?.click();
+  });
+  navigator.storage?.persist?.().catch(() => {});
   addEventListener('pagehide', G.write); document.addEventListener('visibilitychange', () => { if (document.hidden) G.write(); else { G.tick(); redraw(); } });
 
   /* ---------- clock ---------- */
@@ -244,7 +280,7 @@
   async function boot() {
     const el = $('#boot'); el.querySelector('.bootart').innerHTML = pic('helper_butterbun_1', 'Butterbun'); const ids = [...new Set(soon().now.filter(Boolean))]; let n = 0;
     ids.forEach(id => Art.want([id]).then(() => { el.querySelector('i').style.width = ++n / ids.length * 100 + '%'; }));
-    await Promise.race([Art.want(ids), new Promise(r => setTimeout(r, 12000))]); el.classList.add('off'); setTimeout(() => el.remove(), 450); fit(); coach(); setTimeout(lookAhead, 600); setInterval(lookAhead, 5000);
+    await Promise.race([Art.want(ids), new Promise(r => setTimeout(r, 12000))]); el.classList.add('off'); setTimeout(() => el.remove(), 450); fit(); coach(); fromLink(); setTimeout(lookAhead, 600); setInterval(lookAhead, 5000);
   }
   if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
   buildBoard(); G.init(); draw(); fit(); boot(); coach(); second(); setInterval(second, 1000); document.fonts?.ready.then(() => { fit(); coach(); });

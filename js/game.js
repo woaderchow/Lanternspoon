@@ -127,7 +127,12 @@ const G = (() => {
     if (it.t === 'g') return S.board.concat(S.storage).filter(x => x && x.t === 'g' && x.c === it.c && x.l >= it.l).length > 1 && it.l < 7;
     return sellPrice(it) > 0;
   }
-  function sell(i) { if (!canSell(i)) return; const n = sellPrice(S.board[i]); S.board[i] = null; S.coins += n; emit('gain', { at: i, kind: 'coins', n }); done(); }
+  let sold = null;
+  function undoSell() { if (!sold || S.coins < sold.n) return; const to = S.board[sold.i] ? nearestFree(sold.i) : sold.i; if (to < 0) return emit('toast', { text: 'Clear a square first' }); S.coins -= sold.n; S.board[to] = sold.it; sold = null; emit('spawn', { to }); done(); }
+  /* Put a recipe's ingredients into its cookware straight from the board */
+  function plan(id) { const r = RECIPES[id], w = S.board.findIndex(x => x && x.t === 'w' && x.c === r.ware && !x.cook); if (w < 0) return null; const used = []; const ok = r.needs.every(([c, l]) => { const i = S.board.findIndex((x, k) => x && x.t === 'f' && x.c === c && x.l === l && !used.includes(k)); used.push(i); return i >= 0; }); return ok && recipeOpen(r) ? { w, used } : null; }
+  function cookNow(id) { const p = plan(id); if (!p) return false; while (S.board[p.w].in.length) { if (nearestFree(p.w) < 0) { emit('toast', { text: 'Clear a square first' }); return false; } tapWare(p.w); } p.used.forEach(i => drop(i, p.w)); return true; }
+  function sell(i) { if (!canSell(i)) return; const n = sellPrice(S.board[i]); sold = { i, n, it: S.board[i] }; S.board[i] = null; S.coins += n; emit('gain', { at: i, kind: 'coins', n }); done(); }
   function store(i) { const it = S.board[i]; if (!it) return; if (it.t === 'w') return emit('toast', { text: 'Cookware stays on the board' }); if (S.storage.length >= S.slots) return emit('toast', { text: 'The pantry shelf is full' }); S.storage.push(it); S.board[i] = null; done(); }
   function unstore(k) { const to = nearestFree(CELLS - 4); if (to < 0) return emit('toast', { text: 'Clear a square first' }); S.board[to] = S.storage.splice(k, 1)[0]; done(); }
   function mergeStored(a, b) { if (!same(S.storage[a], S.storage[b])) return; S.storage[b] = { ...S.storage[b], l: S.storage[b].l + 1 }; discover(S.storage[b]); S.storage.splice(a, 1); S.stats.merges++; goal('merge'); done(); }
@@ -175,7 +180,7 @@ const G = (() => {
     return g;
   }
   function endDay() {
-    if (!S.dayDone) return; reward(dayGift()); S.day++; const news = [];
+    if (!S.dayDone) return; sold = null; try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(S)); } catch (e) {} reward(dayGift()); S.day++; const news = [];
     Object.keys(GENS).forEach(k => { if (GENS[k].stage == null ? GENS[k].day === S.day : S.stage === 0 && k === 'moss' && S.day === 3) { S.parcels.unshift(GN(k, GEN_MIN)); news.push(GENS[k].name); } });
     Object.keys(WARES).forEach(k => { if (WARES[k].day === S.day) { S.parcels.unshift({ t: 'w', c: k, in: [], cook: null, end: 0 }); news.push(WARES[k].name); } });
     startDay(); if (news.length) emit('news', { news }); done();
@@ -258,17 +263,26 @@ const G = (() => {
   const valid = o => o && o.v === 1 && Array.isArray(o.board) && [72, CELLS].includes(o.board.length) && Array.isArray(o.orders) && STAGES[o.stage];
   /* Older saves used an 8-wide board */
   function upgrade(o) { if (o.board.length === 72) { const b = Array(CELLS).fill(null); o.board.forEach((x, i) => b[Math.floor(i / 8) * COLS + i % 8] = x); o.board = b; } o = Object.assign(fresh(), o); o.slots = Math.max(o.slots, TUNE.storageStart); if (o.day > 5 && ![...o.board, ...o.storage, ...o.parcels].some(x => x && x.t === 'g' && x.c === 'bramble')) o.parcels.unshift(GN('bramble', GEN_MIN)); return o; }
+  /* Short codes for moving a game between devices: compressed, and safe inside a link */
+  const squeeze = async (bytes, how) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(how)).arrayBuffer());
+  async function packShort() { try { const b = await squeeze(new TextEncoder().encode(JSON.stringify(S)), new CompressionStream('deflate-raw')); let t = ''; b.forEach(x => t += String.fromCharCode(x)); return 'LS1.' + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return pack(); } }
+  async function peek(code) { /* read a code without loading it */
+    code = String(code).replace(/\s+/g, ''); const at = code.indexOf('LS1.'); let o = null;
+    try { if (at >= 0) { const b = Uint8Array.from(atob(code.slice(at + 4).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); o = JSON.parse(new TextDecoder().decode(await squeeze(b, new DecompressionStream('deflate-raw')))); } else o = JSON.parse(decodeURIComponent(escape(atob(code)))); } catch (e) {}
+    return valid(o) ? o : null; }
+  function adopt(o) { try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(S)); } catch (e) {} S = upgrade(o); sold = null; write(); done(); }
   function unpack(code) { try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!valid(o)) return false; S = upgrade(o); write(); done(); return true; } catch (e) { return false; } }
   function begin() {
     S = fresh(); const mid = 3 + 4 * COLS; S.board[mid] = GN('garden', GEN_MIN + 1); [mid - COLS - 1, mid - COLS + 2].forEach(i => put(F('veg', 1), i)); newGoals(); startDay();
   }
   function init() {
-    let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+    const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    let o = read(SAVE_KEY); if (!valid(o)) o = read(SAVE_KEY + '-backup'); /* last night's copy, if the main save is damaged */
     if (valid(o)) S = upgrade(o); else begin();
     if (!S.goals || now() > S.goals.end) newGoals(); if (S.goals.last !== dayKey()) { S.goals.last = dayKey(); goal('login'); }
     tick(); write();
   }
-  const reset = () => { begin(); write(); done(); };
-  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
-    readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, canMove, moveOn, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, reset, reward, write, done };
+  const reset = () => { try { localStorage.removeItem(SAVE_KEY + '-backup'); } catch (e) {} sold = null; begin(); write(); done(); };
+  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, undoSell, get sold() { return sold; }, plan, cookNow, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
+    readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, canMove, moveOn, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
 })();
