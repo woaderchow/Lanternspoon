@@ -88,7 +88,7 @@
   function coach() {
     const el = $('#coach'), t = S().tut; if (t > 2 || S().day > 1 || !modal.hidden) { el.hidden = true; return; }
     el.hidden = false; el.textContent = ['Tap the garden basket to pick vegetables', 'Drag one item onto its twin to merge them', 'Make what your customers want, then press Serve'][t];
-    el.style.top = (board.getBoundingClientRect().bottom - 62) + 'px';
+    const r = board.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.maxWidth = r.width - 16 + 'px'; el.style.top = r.bottom - el.offsetHeight - 10 + 'px';
   }
 
   /* ---------- touch ---------- */
