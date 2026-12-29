@@ -52,7 +52,7 @@
   function drawNav() {
     const s = S(), r = G.nextReno(), goals = GOALS.filter(g => !s.goals.got[g.id] && (s.goals.n[g.id] || 0) >= g.n).length, nw = Object.keys(s.found).filter(k => !s.claimed[k]).length;
     const b = (a, t, d) => `<button data-a="${a}">${pic('ui_nav_' + a, '', 'nv')}<span>${t}</span>${d || ''}</button>`, n = x => x ? `<span class="dot">${x}</span>` : '';
-    set($('#nav'), b('house', 'Restaurant', (r && s.coins >= r.cost) || G.canMove() ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', 'Recipes', n(nw)) + b('shelf', 'Pantry', s.storage.length ? `<span class="dot" style="background:#2c6e86">${s.storage.length}</span>` : '') + b('helpers', 'Helpers') + b('goals', 'Goals', n(goals)) + b('shop', 'Shop', n(G.shopState().gift ? 0 : 1)));
+    set($('#nav'), b('house', 'Restaurant', (r && s.coins >= r.cost) || G.canMove() ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', 'Recipes', n(nw)) + b('shelf', 'Pantry', s.storage.length ? `<span class="dot" style="background:#2c6e86">${s.storage.length}</span>` : '') + b('helpers', 'Snacklings') + b('goals', 'Goals', n(goals)) + b('shop', 'Shop', n(G.shopState().gift ? 0 : 1)));
   }
   const cells = [];
   function buildBoard() { for (let i = 0; i < CELLS; i++) { const d = document.createElement('div'); d.className = 'cell' + ((i % COLS + Math.floor(i / COLS)) % 2 ? ' alt' : ''); d.dataset.i = i; board.append(d); cells.push(d); } }
@@ -155,7 +155,7 @@
     if (type === 'pack') toast('<span class="got">' + d.got.map(g => `<span class="card ${g.dup ? '' : 'nw'}">${cardPic(g.s, g.c)}</span>`).join('') + '</span>');
     if (type === 'news') show(() => sheetHTML('New in the kitchen', `<p class="big">${d.news.join(' and ')}</p><p>Waiting in your parcels. Tap Parcels above the board to unpack.</p><button class="btn ok" data-a="close">Lovely</button>`));
     if (type === 'reno') tune([392, 494, 587, 784], .09);
-    if (type === 'hatch') { tune([523, 659, 784, 1046, 1318], .09); show(() => sheetHTML(d.isNew ? 'A new friend!' : 'An old friend', `<div class="mid"><div class="hero">${helperPic(d.id, G.grown(d.id))}</div><p class="big">${HELPER[d.id].name}</p><p>${HELPER[d.id].about}</p><p>${d.isNew ? PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[0]) + '.' : 'You already know each other, so it grew fonder of you.'}</p><button class="btn ok" data-a="helpers">See helpers</button></div>`)); }
+    if (type === 'hatch') { tune([523, 659, 784, 1046, 1318], .09); show(() => sheetHTML(d.isNew ? 'A new friend!' : 'An old friend', `<div class="mid"><div class="hero">${helperPic(d.id, G.grown(d.id))}</div><p class="big">${HELPER[d.id].name}</p><p>${HELPER[d.id].about}</p><p>${d.isNew ? PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[0]) + '.' : 'You already know each other, so it grew fonder of you.'}</p><button class="btn ok" data-a="helpers">See your snacklings</button></div>`)); }
     if (type === 'grew') setTimeout(() => { tune([392, 523, 659, 784, 1046], .1); show(() => sheetHTML('Look who grew up!', `<div class="mid"><div class="hero">${helperPic(d.id, d.st)}</div><p class="big">${STAGE_NAMES[d.st]} ${HELPER[d.id].name}</p><p>${PERKS[HELPER[d.id].perk].text(PERKS[HELPER[d.id].perk].by[d.st])}.</p><button class="btn ok" data-a="helpers">Lovely</button></div>`)); }, 50);
     if (type === 'moved') setTimeout(() => show(house), 0);
     if (type === 'missing') { blip(180, .1); toast('Still cooking that one up'); }
@@ -195,7 +195,7 @@
   }
   function helpers() {
     const s = S(), n = Object.keys(s.helpers).length, bi = G.berryCell(), berry = bi >= 0 ? s.board[bi] : null;
-    sheetHTML('Hearthlings', `<p>${n} of ${HELPERS.length} found. Merge eggs to hatch them. Up to three can work in the kitchen, and serving customers or eating wild berries helps them grow.</p><div class="duo">` + HELPERS.map(h => {
+    sheetHTML('Snacklings', `<p>${n} of ${HELPERS.length} found. Merge eggs to hatch them. Up to three can work in the kitchen, and serving customers or eating wild berries helps them grow.</p><div class="duo">` + HELPERS.map(h => {
       if (!(h.id in s.helpers)) return `<div class="row"><div class="tile no hp">?</div><div class="g"><b>Not met yet</b><br>${h.home <= s.stage ? 'Its eggs can turn up now' : 'Lives near ' + STAGES[h.home].place}</div></div>`;
       const st = G.grown(h.id), p = s.helpers[h.id], on = s.team.includes(h.id), P = PERKS[h.perk];
       return `<div class="row"><button class="hp" data-a="ages" data-w="${h.id}" aria-label="See ${h.name} up close">${helperPic(h.id, st)}</button><div class="g"><b>${STAGE_NAMES[st]} ${h.name}</b><br>${P.text(P.by[st])}${st < 2 ? `<span class="bar"><i style="width:${(p - GROW[st]) / (GROW[st + 1] - GROW[st]) * 100}%"></i></span>` : ''}</div><div class="two"><button class="btn ${on ? 'ok' : 'alt'}" data-a="team" data-w="${h.id}">${on ? 'Working' : 'Resting'}</button>${st < 2 && berry ? `<button class="btn" data-a="feed" data-w="${h.id}">Feed <span class="bi">${foodPic('wild', berry.l)}</span></button>` : ''}</div></div>`; }).join('') + '</div>');
@@ -250,7 +250,7 @@
       tincell: () => { const i = +b.dataset.i; if (tinSel < 0) tinSel = i; else { const r = G.tinMerge(tinSel, i); if (r) { tune([400 + r.l * 60, 520 + r.l * 70], .05); tinSel = -1; } else tinSel = tinSel === i ? -1 : i; } tin(); },
       sound: () => { s.sound = !s.sound; G.done(); settings(); },
       copy: () => copyText(G.packShort(), 'Code copied. Paste it into Settings on your other device.'),
-      send: async () => { const url = location.href.split(/[?#]/)[0] + '#' + await G.packShort(); if (navigator.share) { try { await navigator.share({ title: 'My Lanternspoon game', url }); return say('Open the link on your other device to carry on.'); } catch (x) { if (x.name === 'AbortError') return; } } copyText(Promise.resolve(url), 'Link copied. Open it on your other device.'); },
+      send: async () => { const url = location.href.split(/[?#]/)[0] + '#' + await G.packShort(); if (navigator.share) { try { await navigator.share({ title: 'My Snacklings game', url }); return say('Open the link on your other device to carry on.'); } catch (x) { if (x.name === 'AbortError') return; } } copyText(Promise.resolve(url), 'Link copied. Open it on your other device.'); },
       load: async () => { const o = await G.peek($('#code').value); o ? offer(o) : say('That code did not work. Copy the whole code and try again.'); },
       adopt: () => { if (offered) { G.adopt(offered); offered = null; sel = -1; close(); toast('Welcome back! Your game is here'); } },
       reset: () => { if (!armed) { armed = true; settings(); } else { armed = false; G.reset(); sel = -1; close(); } },

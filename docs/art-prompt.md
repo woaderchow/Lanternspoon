@@ -1,6 +1,6 @@
-# Art brief for Lanternspoon
+# Art brief for Snacklings
 
-You are the art director and illustrator for Lanternspoon, a cozy single-player merge and restaurant game for phones. The game is already built and running with placeholder art. Your job is to paint every picture in the asset list below.
+You are the art director and illustrator for Snacklings, a cozy single-player merge and restaurant game for phones. The game is already built and running with placeholder art. Your job is to paint every picture in the asset list below.
 
 ## Rules that matter most
 - Everything MUST be original. NEVER use, trace, recolour or closely imitate characters, creatures, items, logos or artwork from any existing game, show or brand.
@@ -9,7 +9,7 @@ You are the art director and illustrator for Lanternspoon, a cozy single-player 
 - No text, letters, numbers or watermarks inside any picture.
 
 ## The world
-Animal travellers follow a lantern-lit road between six run-down restaurants. The player cooks for them and repairs each place in turn. The mood is a warm evening market: funny, gentle and a little odd. The travellers are ordinary animals with jobs and clothes. Their helpers, the hearthlings, are small spirits made from kitchen things: a snail with a bread shell, a wren with a ladle tail. Design them from the descriptions alone, and NEVER base one on a creature from another game or show.
+Animal travellers follow a lantern-lit road between six run-down restaurants. The player cooks for them and repairs each place in turn. The mood is a warm evening market: funny, gentle and a little odd. The travellers are ordinary animals with jobs and clothes. Their helpers, the snacklings, are small spirits made from kitchen things: a snail with a bread shell, a wren with a ladle tail. Design them from the descriptions alone, and NEVER base one on a creature from another game or show.
 
 ## Step 1: research, then stop
 Study merge-and-cook games on phones, including Flambé: Merge and Cook and at least three others. Look at general craft, not artwork to copy. Report in under 500 words, with links:
@@ -21,7 +21,7 @@ Study merge-and-cook games on phones, including Flambé: Merge and Cook and at l
 Write [uncertain] beside anything you could not confirm.
 
 ## Step 2: style sheet, then stop
-The style is a bright, chunky cartoon. Propose an original version of it in a single image: two customers, one hearthling at all three ages, six ingredients from one chain, one generator, one dish and one restaurant. Starting points, which you may improve:
+The style is a bright, chunky cartoon. Propose an original version of it in a single image: two customers, one snackling at all three ages, six ingredients from one chain, one generator, one dish and one restaurant. Starting points, which you may improve:
 - Plum night, lantern amber, berry red, leaf green and warm cream
 - Chunky rounded shapes, bold flat colour with one simple shadow tone, one light from the upper left
 - One dark plum outline, the same thickness on every board item
@@ -50,7 +50,7 @@ Head-and-shoulders portraits, facing forward, cropped flat at the bottom edge.
 - `folk_pim`: Pim and a Half, mole, chimney sweep
 - `folk_isolde`: Isolde Fen, goat, ferry captain
 
-### Batch 1b: hearthlings (512x512)
+### Batch 1b: snacklings (512x512)
 Twelve original kitchen spirits, full body, each at three ages. The silhouette must stay recognisable from little to grand.
 - `helper_butterbun_1`: Butterbun, little. A snail who bakes its own shell every morning.
 - `helper_butterbun_2`: Butterbun, grown, with one new feature. A snail who bakes its own shell every morning.

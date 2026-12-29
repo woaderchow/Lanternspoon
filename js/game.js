@@ -1,4 +1,4 @@
-/* Lanternspoon rules. No drawing here: ui.js listens through G.on(). */
+/* Snacklings rules. No drawing here: ui.js listens through G.on(). */
 'use strict';
 const SAVE_KEY = 'lanternspoon-save-1';
 const G = (() => {
@@ -39,7 +39,7 @@ const G = (() => {
   function give(it) { const f = freeCells(); if (f.length > 2) { const i = pick(f); put(it, i); emit('spawn', { to: i }); } else S.parcels.push(it); }
   function openParcel() { const f = nearestFree(CELLS - 1); if (f < 0 || !S.parcels.length) return emit('toast', { text: 'Clear a square first' }); put(S.parcels.shift(), f); emit('spawn', { to: f }); done(); }
 
-  /* ---- hearthlings ---- */
+  /* ---- snacklings ---- */
   const grown = id => { const p = S.helpers[id]; return p >= GROW[2] ? 2 : p >= GROW[1] ? 1 : 0; };
   const perk = k => S.team.reduce((a, id) => a + (HELPER[id].perk === k ? PERKS[k].by[grown(id)] : 0), 0);
   const chance = k => Math.random() * 100 < perk(k);
@@ -50,7 +50,7 @@ const G = (() => {
     const h = fresh.length && (!S.hatched || Math.random() < .7) ? pick(fresh) : pick(near), isNew = !(h.id in S.helpers); S.hatched++;
     if (isNew) { S.helpers[h.id] = 0; if (S.team.length < 3) S.team.push(h.id); } emit('hatch', { id: h.id, isNew }); if (!isNew) befriend(h.id, 25); done();
   }
-  function toggleTeam(id) { if (!(id in S.helpers)) return; const k = S.team.indexOf(id); if (k >= 0) S.team.splice(k, 1); else if (S.team.length < 3) S.team.push(id); else return emit('toast', { text: 'Three helpers fit in the kitchen. Rest one first' }); done(); }
+  function toggleTeam(id) { if (!(id in S.helpers)) return; const k = S.team.indexOf(id); if (k >= 0) S.team.splice(k, 1); else if (S.team.length < 3) S.team.push(id); else return emit('toast', { text: 'Three snacklings fit in the kitchen. Rest one first' }); done(); }
   const berryCell = () => S.board.reduce((b, x, i) => x && x.t === 'f' && x.c === 'wild' && (b < 0 || x.l > S.board[b].l) ? i : b, -1);
   function feed(id) { const i = berryCell(); if (i < 0) return emit('toast', { text: 'No wild berries on the board' }); const n = itemValue(S.board[i].l) * 2; S.board[i] = null; emit('toast', { text: `${HELPER[id].name} loved that` }); befriend(id, n); done(); }
   /* Sort the board: machines first, then food by kind */

@@ -1,10 +1,10 @@
-# Lanternspoon
+# Snacklings
 
 A cozy single-player merge and restaurant game. Plain HTML, CSS and JavaScript with no build step.
 
 - `js/data.js`: every item, recipe, restaurant, price and timer
 - `js/game.js`: rules and saving
-- `js/helpers.js`: the hearthlings, eggs and wild berries
+- `js/helpers.js`: the snacklings, eggs and wild berries
 - `js/ui.js`: drawing, touch, sound
 - `js/art.js`: picture loading and restaurant layers
 - `js/artpack.js`: list of picture ids

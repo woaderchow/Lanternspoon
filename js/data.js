@@ -1,4 +1,4 @@
-/* Lanternspoon: all game content and tuning numbers live here. */
+/* Snacklings: all game content and tuning numbers live here. */
 'use strict';
 const COLS = 9, ROWS = 9, CELLS = COLS * ROWS;
 

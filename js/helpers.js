@@ -1,4 +1,4 @@
-/* Hearthlings: small kitchen spirits that hatch from merged eggs, grow up and lend a hand. */
+/* Snacklings: small kitchen spirits that hatch from merged eggs, grow up and lend a hand. */
 'use strict';
 const PERKS = {
   cook:  {text:n => `Dishes cook ${n}% faster`, by:[10,20,35]},
