@@ -1,0 +1,9 @@
+{
+ "build": 10,
+ "news": [
+  "Customers take their orders by themselves",
+  "Add rest button sends a recipe's other ingredients to the pot",
+  "Tap an ingredient in a recipe to see where it comes from",
+  "The game tells you when an update is ready"
+ ]
+}

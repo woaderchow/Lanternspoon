@@ -13,3 +13,7 @@ A cozy single-player merge and restaurant game. Plain HTML, CSS and JavaScript w
 - `docs/art-prompt.md`: the art brief
 
 Fonts: Grandstander and Nunito, both under the SIL Open Font License.
+
+## Releasing an update
+
+Raise the number after `?v=` in `index.html` and `build` in `version.json` to the same new value, and list the changes in `news`. Open games then offer a refresh.

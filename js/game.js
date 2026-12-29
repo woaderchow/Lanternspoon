@@ -130,6 +130,16 @@ const G = (() => {
   let sold = null;
   function undoSell() { if (!sold || S.coins < sold.n) return; const to = S.board[sold.i] ? nearestFree(sold.i) : sold.i; if (to < 0) return emit('toast', { text: 'Clear a square first' }); S.coins -= sold.n; S.board[to] = sold.it; sold = null; emit('spawn', { to }); done(); }
   /* Put a recipe's ingredients into its cookware straight from the board */
+  /* The rest of a recipe already started in this cookware. Dishes customers want come first, then ones we can finish now. */
+  function rest(i) {
+    const w = S.board[i]; if (!w || w.t !== 'w' || w.cook || !w.in.length) return null;
+    const wanted = new Set(S.orders.flatMap(o => o.wants).map(x => x.dish)), all = openRecipes().filter(r => r.ware === w.c && has(r.needs, w.in)).map(r => {
+      const left = r.needs.map(x => x.join()); w.in.forEach(x => left.splice(left.indexOf(x.join()), 1)); const used = [], missing = [];
+      left.map(x => x.split(',')).forEach(([c, l]) => { const k = S.board.findIndex((x, n) => x && x.t === 'f' && x.c === c && x.l === +l && !used.includes(n)); if (k < 0) missing.push([c, +l]); else used.push(k); });
+      return { id: r.id, used, missing, score: (missing.length ? 0 : 2) + (wanted.has(r.id) ? 1 : 0) }; });
+    return all.sort((a, b) => b.score - a.score)[0] || null;
+  }
+  function fill(i) { const p = rest(i); if (!p || p.missing.length || !p.used.length) return false; const moved = p.used.map(k => ({ from: k, c: S.board[k].c, l: S.board[k].l })); emit('fill', { to: i, moved }); p.used.forEach(k => { const it = S.board[k]; S.board[k] = null; addToWare(i, it); }); done(); return true; }
   function plan(id) { const r = RECIPES[id], w = S.board.findIndex(x => x && x.t === 'w' && x.c === r.ware && !x.cook); if (w < 0) return null; const used = []; const ok = r.needs.every(([c, l]) => { const i = S.board.findIndex((x, k) => x && x.t === 'f' && x.c === c && x.l === l && !used.includes(k)); used.push(i); return i >= 0; }); return ok && recipeOpen(r) ? { w, used } : null; }
   function cookNow(id) { const p = plan(id); if (!p) return false; while (S.board[p.w].in.length) { if (nearestFree(p.w) < 0) { emit('toast', { text: 'Clear a square first' }); return false; } tapWare(p.w); } p.used.forEach(i => drop(i, p.w)); return true; }
   function sell(i) { if (!canSell(i)) return; const n = sellPrice(S.board[i]); sold = { i, n, it: S.board[i] }; S.board[i] = null; S.coins += n; emit('gain', { at: i, kind: 'coins', n }); done(); }
@@ -283,6 +293,6 @@ const G = (() => {
     tick(); write();
   }
   const reset = () => { try { localStorage.removeItem(SAVE_KEY + '-backup'); } catch (e) {} sold = null; begin(); write(); done(); };
-  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, undoSell, get sold() { return sold; }, plan, cookNow, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
+  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
     readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, canMove, moveOn, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
 })();
