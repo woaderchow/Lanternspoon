@@ -1,0 +1,2298 @@
+{
+  "edition": "Lanternspoon Adventure",
+  "sceneOrder": [
+    "base",
+    "path",
+    "walls",
+    "roof",
+    "windows",
+    "door",
+    "tables",
+    "garden",
+    "lights"
+  ],
+  "assets": {
+    "folk_posy": {
+      "path": "assets/folk_posy.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Posy Thimble, human trainer, letter carrier"
+    },
+    "folk_burdock": {
+      "path": "assets/folk_burdock.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Old Burdock, human trainer, bell ringer"
+    },
+    "folk_nell": {
+      "path": "assets/folk_nell.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Nell Copperpot, human trainer, tinker"
+    },
+    "folk_wendle": {
+      "path": "assets/folk_wendle.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Wendle, human trainer, night fisher"
+    },
+    "folk_maud": {
+      "path": "assets/folk_maud.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Auntie Maud, human trainer, quilter"
+    },
+    "folk_grum": {
+      "path": "assets/folk_grum.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Grumbold, human trainer, stone mason"
+    },
+    "folk_tansy": {
+      "path": "assets/folk_tansy.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Tansy Reed, human trainer, fiddler"
+    },
+    "folk_orrin": {
+      "path": "assets/folk_orrin.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Orrin, human trainer, map maker"
+    },
+    "folk_pim": {
+      "path": "assets/folk_pim.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Pim and a Half, human trainer, chimney sweep"
+    },
+    "folk_isolde": {
+      "path": "assets/folk_isolde.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Isolde Fen, human trainer, ferry captain"
+    },
+    "helper_butterbun_1": {
+      "path": "assets/helper_butterbun_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Butterbun, little. A snail who bakes its own shell every morning."
+    },
+    "helper_butterbun_2": {
+      "path": "assets/helper_butterbun_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Butterbun, grown, with one new feature. A snail who bakes its own shell every morning."
+    },
+    "helper_butterbun_3": {
+      "path": "assets/helper_butterbun_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Butterbun, grand, larger with a finishing flourish. A snail who bakes its own shell every morning."
+    },
+    "helper_ladlewing_1": {
+      "path": "assets/helper_ladlewing_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Ladlewing, little. A wren with a ladle for a tail. It stirs as it flies."
+    },
+    "helper_ladlewing_2": {
+      "path": "assets/helper_ladlewing_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Ladlewing, grown, with one new feature. A wren with a ladle for a tail. It stirs as it flies."
+    },
+    "helper_ladlewing_3": {
+      "path": "assets/helper_ladlewing_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Ladlewing, grand, larger with a finishing flourish. A wren with a ladle for a tail. It stirs as it flies."
+    },
+    "helper_mopsel_1": {
+      "path": "assets/helper_mopsel_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Mopsel, little. All mop, no handle. Loves puddles."
+    },
+    "helper_mopsel_2": {
+      "path": "assets/helper_mopsel_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Mopsel, grown, with one new feature. All mop, no handle. Loves puddles."
+    },
+    "helper_mopsel_3": {
+      "path": "assets/helper_mopsel_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Mopsel, grand, larger with a finishing flourish. All mop, no handle. Loves puddles."
+    },
+    "helper_tinclaw_1": {
+      "path": "assets/helper_tinclaw_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Tinclaw, little. A crab living in an upturned colander."
+    },
+    "helper_tinclaw_2": {
+      "path": "assets/helper_tinclaw_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Tinclaw, grown, with one new feature. A crab living in an upturned colander."
+    },
+    "helper_tinclaw_3": {
+      "path": "assets/helper_tinclaw_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Tinclaw, grand, larger with a finishing flourish. A crab living in an upturned colander."
+    },
+    "helper_peppermoth_1": {
+      "path": "assets/helper_peppermoth_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Peppermoth, little. Shakes a little spice from its wings."
+    },
+    "helper_peppermoth_2": {
+      "path": "assets/helper_peppermoth_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Peppermoth, grown, with one new feature. Shakes a little spice from its wings."
+    },
+    "helper_peppermoth_3": {
+      "path": "assets/helper_peppermoth_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Peppermoth, grand, larger with a finishing flourish. Shakes a little spice from its wings."
+    },
+    "helper_crockodile_1": {
+      "path": "assets/helper_crockodile_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Crockle, little. A newt that keeps warm in a clay crock."
+    },
+    "helper_crockodile_2": {
+      "path": "assets/helper_crockodile_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Crockle, grown, with one new feature. A newt that keeps warm in a clay crock."
+    },
+    "helper_crockodile_3": {
+      "path": "assets/helper_crockodile_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Crockle, grand, larger with a finishing flourish. A newt that keeps warm in a clay crock."
+    },
+    "helper_whiskit_1": {
+      "path": "assets/helper_whiskit_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Whiskit, little. Its whisk ears never stop spinning."
+    },
+    "helper_whiskit_2": {
+      "path": "assets/helper_whiskit_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Whiskit, grown, with one new feature. Its whisk ears never stop spinning."
+    },
+    "helper_whiskit_3": {
+      "path": "assets/helper_whiskit_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Whiskit, grand, larger with a finishing flourish. Its whisk ears never stop spinning."
+    },
+    "helper_plumple_1": {
+      "path": "assets/helper_plumple_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Plumple, little. Rolls downhill and calls it dancing."
+    },
+    "helper_plumple_2": {
+      "path": "assets/helper_plumple_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Plumple, grown, with one new feature. Rolls downhill and calls it dancing."
+    },
+    "helper_plumple_3": {
+      "path": "assets/helper_plumple_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Plumple, grand, larger with a finishing flourish. Rolls downhill and calls it dancing."
+    },
+    "helper_sipling_1": {
+      "path": "assets/helper_sipling_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Sipling, little. A teacup walrus who is always at the right temperature."
+    },
+    "helper_sipling_2": {
+      "path": "assets/helper_sipling_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Sipling, grown, with one new feature. A teacup walrus who is always at the right temperature."
+    },
+    "helper_sipling_3": {
+      "path": "assets/helper_sipling_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Sipling, grand, larger with a finishing flourish. A teacup walrus who is always at the right temperature."
+    },
+    "helper_frostle_1": {
+      "path": "assets/helper_frostle_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Napkin Owlet, little. Folds itself into a new shape each night."
+    },
+    "helper_frostle_2": {
+      "path": "assets/helper_frostle_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Napkin Owlet, grown, with one new feature. Folds itself into a new shape each night."
+    },
+    "helper_frostle_3": {
+      "path": "assets/helper_frostle_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Napkin Owlet, grand, larger with a finishing flourish. Folds itself into a new shape each night."
+    },
+    "helper_cindle_1": {
+      "path": "assets/helper_cindle_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Cindle, little. A match-tailed mouse. Please do not startle."
+    },
+    "helper_cindle_2": {
+      "path": "assets/helper_cindle_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Cindle, grown, with one new feature. A match-tailed mouse. Please do not startle."
+    },
+    "helper_cindle_3": {
+      "path": "assets/helper_cindle_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Cindle, grand, larger with a finishing flourish. A match-tailed mouse. Please do not startle."
+    },
+    "helper_grillo_1": {
+      "path": "assets/helper_grillo_1.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Grumble Pan, little. A tortoise with a skillet shell and strong opinions."
+    },
+    "helper_grillo_2": {
+      "path": "assets/helper_grillo_2.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Grumble Pan, grown, with one new feature. A tortoise with a skillet shell and strong opinions."
+    },
+    "helper_grillo_3": {
+      "path": "assets/helper_grillo_3.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "description": "Grumble Pan, grand, larger with a finishing flourish. A tortoise with a skillet shell and strong opinions."
+    },
+    "item_veg_1": {
+      "path": "assets/item_veg_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pea sprout"
+    },
+    "item_veg_2": {
+      "path": "assets/item_veg_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Carrot"
+    },
+    "item_veg_3": {
+      "path": "assets/item_veg_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Onion"
+    },
+    "item_veg_4": {
+      "path": "assets/item_veg_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Sweetcorn"
+    },
+    "item_veg_5": {
+      "path": "assets/item_veg_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Aubergine"
+    },
+    "item_veg_6": {
+      "path": "assets/item_veg_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Broccoli crown"
+    },
+    "item_veg_7": {
+      "path": "assets/item_veg_7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Festival pumpkin"
+    },
+    "item_herb_1": {
+      "path": "assets/item_herb_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Loose leaf"
+    },
+    "item_herb_2": {
+      "path": "assets/item_herb_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Thyme sprig"
+    },
+    "item_herb_3": {
+      "path": "assets/item_herb_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Garlic"
+    },
+    "item_herb_4": {
+      "path": "assets/item_herb_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ember chilli"
+    },
+    "item_herb_5": {
+      "path": "assets/item_herb_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cap mushroom"
+    },
+    "item_herb_6": {
+      "path": "assets/item_herb_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Salt cellar"
+    },
+    "item_grain_1": {
+      "path": "assets/item_grain_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Wheat ear"
+    },
+    "item_grain_2": {
+      "path": "assets/item_grain_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Rice bowl"
+    },
+    "item_grain_3": {
+      "path": "assets/item_grain_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Farm loaf"
+    },
+    "item_grain_4": {
+      "path": "assets/item_grain_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Long loaf"
+    },
+    "item_grain_5": {
+      "path": "assets/item_grain_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Croissant"
+    },
+    "item_grain_6": {
+      "path": "assets/item_grain_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Salt pretzel"
+    },
+    "item_sweet_1": {
+      "path": "assets/item_sweet_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Boiled sweet"
+    },
+    "item_sweet_2": {
+      "path": "assets/item_sweet_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Oat cookie"
+    },
+    "item_sweet_3": {
+      "path": "assets/item_sweet_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ring doughnut"
+    },
+    "item_sweet_4": {
+      "path": "assets/item_sweet_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Berry cupcake"
+    },
+    "item_sweet_5": {
+      "path": "assets/item_sweet_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Set custard"
+    },
+    "item_sweet_6": {
+      "path": "assets/item_sweet_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Party cake"
+    },
+    "item_dairy_1": {
+      "path": "assets/item_dairy_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Milk"
+    },
+    "item_dairy_2": {
+      "path": "assets/item_dairy_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Egg"
+    },
+    "item_dairy_3": {
+      "path": "assets/item_dairy_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Butter"
+    },
+    "item_dairy_4": {
+      "path": "assets/item_dairy_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Wheel cheese"
+    },
+    "item_dairy_5": {
+      "path": "assets/item_dairy_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Clotted cream"
+    },
+    "item_brew_1": {
+      "path": "assets/item_brew_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Green tea"
+    },
+    "item_brew_2": {
+      "path": "assets/item_brew_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Black coffee"
+    },
+    "item_brew_3": {
+      "path": "assets/item_brew_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Milk tea"
+    },
+    "item_brew_4": {
+      "path": "assets/item_brew_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Gourd infusion"
+    },
+    "item_brew_5": {
+      "path": "assets/item_brew_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Honey cordial"
+    },
+    "item_fruit_1": {
+      "path": "assets/item_fruit_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cherries"
+    },
+    "item_fruit_2": {
+      "path": "assets/item_fruit_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Strawberry"
+    },
+    "item_fruit_3": {
+      "path": "assets/item_fruit_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Apple"
+    },
+    "item_fruit_4": {
+      "path": "assets/item_fruit_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pear"
+    },
+    "item_fruit_5": {
+      "path": "assets/item_fruit_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Grapes"
+    },
+    "item_fruit_6": {
+      "path": "assets/item_fruit_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pineapple"
+    },
+    "item_fruit_7": {
+      "path": "assets/item_fruit_7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Mango"
+    },
+    "item_meat_1": {
+      "path": "assets/item_meat_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Bacon"
+    },
+    "item_meat_2": {
+      "path": "assets/item_meat_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Sausage"
+    },
+    "item_meat_3": {
+      "path": "assets/item_meat_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Drumstick"
+    },
+    "item_meat_4": {
+      "path": "assets/item_meat_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Smoked rib"
+    },
+    "item_meat_5": {
+      "path": "assets/item_meat_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Prime steak"
+    },
+    "item_fish_1": {
+      "path": "assets/item_fish_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cockle"
+    },
+    "item_fish_2": {
+      "path": "assets/item_fish_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Shrimp"
+    },
+    "item_fish_3": {
+      "path": "assets/item_fish_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "River fish"
+    },
+    "item_fish_4": {
+      "path": "assets/item_fish_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Squid"
+    },
+    "item_fish_5": {
+      "path": "assets/item_fish_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Crab"
+    },
+    "item_fish_6": {
+      "path": "assets/item_fish_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Lobster"
+    },
+    "item_wild_1": {
+      "path": "assets/item_wild_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Dewdrop berry"
+    },
+    "item_wild_2": {
+      "path": "assets/item_wild_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Bellberry"
+    },
+    "item_wild_3": {
+      "path": "assets/item_wild_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Stripeberry"
+    },
+    "item_wild_4": {
+      "path": "assets/item_wild_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Clusterberry"
+    },
+    "item_wild_5": {
+      "path": "assets/item_wild_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Moonberry"
+    },
+    "item_wild_6": {
+      "path": "assets/item_wild_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Starheart berry"
+    },
+    "item_moss_1": {
+      "path": "assets/item_moss_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Acorn"
+    },
+    "item_moss_2": {
+      "path": "assets/item_moss_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Fallen leaves"
+    },
+    "item_moss_3": {
+      "path": "assets/item_moss_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pine cutting"
+    },
+    "item_moss_4": {
+      "path": "assets/item_moss_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Beeswax candle"
+    },
+    "item_moss_5": {
+      "path": "assets/item_moss_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Paper lantern"
+    },
+    "item_pier_1": {
+      "path": "assets/item_pier_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Net twine"
+    },
+    "item_pier_2": {
+      "path": "assets/item_pier_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Brass bell"
+    },
+    "item_pier_3": {
+      "path": "assets/item_pier_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Anchor"
+    },
+    "item_pier_4": {
+      "path": "assets/item_pier_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Compass"
+    },
+    "item_pier_5": {
+      "path": "assets/item_pier_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Model sloop"
+    },
+    "item_dune_1": {
+      "path": "assets/item_dune_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Clay brick"
+    },
+    "item_dune_2": {
+      "path": "assets/item_dune_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Glazed bowl"
+    },
+    "item_dune_3": {
+      "path": "assets/item_dune_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Tall jar"
+    },
+    "item_dune_4": {
+      "path": "assets/item_dune_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Oil lamp"
+    },
+    "item_dune_5": {
+      "path": "assets/item_dune_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Sun dish"
+    },
+    "item_cloud_1": {
+      "path": "assets/item_cloud_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Raindrop"
+    },
+    "item_cloud_2": {
+      "path": "assets/item_cloud_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Wind chime"
+    },
+    "item_cloud_3": {
+      "path": "assets/item_cloud_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Kite"
+    },
+    "item_cloud_4": {
+      "path": "assets/item_cloud_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Balloon"
+    },
+    "item_cloud_5": {
+      "path": "assets/item_cloud_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Bottled rainbow"
+    },
+    "item_frost_1": {
+      "path": "assets/item_frost_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Snowflake"
+    },
+    "item_frost_2": {
+      "path": "assets/item_frost_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ice block"
+    },
+    "item_frost_3": {
+      "path": "assets/item_frost_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Sleigh bell"
+    },
+    "item_frost_4": {
+      "path": "assets/item_frost_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Glass orb"
+    },
+    "item_frost_5": {
+      "path": "assets/item_frost_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Frozen star"
+    },
+    "item_ember_1": {
+      "path": "assets/item_ember_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Coal"
+    },
+    "item_ember_2": {
+      "path": "assets/item_ember_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Hot spring"
+    },
+    "item_ember_3": {
+      "path": "assets/item_ember_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Live flame"
+    },
+    "item_ember_4": {
+      "path": "assets/item_ember_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Falling spark"
+    },
+    "item_ember_5": {
+      "path": "assets/item_ember_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Tiny volcano"
+    },
+    "item_en_1": {
+      "path": "assets/item_en_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Spark"
+    },
+    "item_en_2": {
+      "path": "assets/item_en_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Double spark"
+    },
+    "item_en_3": {
+      "path": "assets/item_en_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Storm jar"
+    },
+    "item_en_4": {
+      "path": "assets/item_en_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Thunder crock"
+    },
+    "item_egg_1": {
+      "path": "assets/item_egg_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Speckled egg"
+    },
+    "item_egg_2": {
+      "path": "assets/item_egg_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Banded egg"
+    },
+    "item_egg_3": {
+      "path": "assets/item_egg_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Heart egg"
+    },
+    "item_egg_4": {
+      "path": "assets/item_egg_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Stirring egg"
+    },
+    "item_co_1": {
+      "path": "assets/item_co_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Loose change"
+    },
+    "item_co_2": {
+      "path": "assets/item_co_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Coin stack"
+    },
+    "item_co_3": {
+      "path": "assets/item_co_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Coin pouch"
+    },
+    "item_co_4": {
+      "path": "assets/item_co_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Strongbox"
+    },
+    "gen_garden": {
+      "path": "assets/gen_garden.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Garden basket, clearly a source of vegetables and seasonings"
+    },
+    "gen_pantry": {
+      "path": "assets/gen_pantry.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pantry cart, clearly a source of dry goods and sweet treats"
+    },
+    "gen_dairy": {
+      "path": "assets/gen_dairy.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Dairy churn, clearly a source of dairy and coffee and tea"
+    },
+    "gen_bramble": {
+      "path": "assets/gen_bramble.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Bramble patch, clearly a source of wild berries"
+    },
+    "gen_orchard": {
+      "path": "assets/gen_orchard.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Orchard tree, clearly a source of fruit"
+    },
+    "gen_smoke": {
+      "path": "assets/gen_smoke.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Smokehouse, clearly a source of meat and poultry"
+    },
+    "gen_tide": {
+      "path": "assets/gen_tide.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Tide net, clearly a source of fish and shellfish"
+    },
+    "gen_moss": {
+      "path": "assets/gen_moss.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Hollow stump, clearly a source of woodland keepsakes"
+    },
+    "gen_pier": {
+      "path": "assets/gen_pier.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Salvage buoy, clearly a source of harbour finds"
+    },
+    "gen_dune": {
+      "path": "assets/gen_dune.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Clay kiln, clearly a source of kiln wares"
+    },
+    "gen_cloud": {
+      "path": "assets/gen_cloud.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cloud catcher, clearly a source of sky charms"
+    },
+    "gen_frost": {
+      "path": "assets/gen_frost.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ice grotto, clearly a source of frost glass"
+    },
+    "gen_ember": {
+      "path": "assets/gen_ember.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ember forge, clearly a source of forge stones"
+    },
+    "ware_pot": {
+      "path": "assets/ware_pot.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Stew pot, empty"
+    },
+    "ware_oven": {
+      "path": "assets/ware_oven.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Clay oven, empty"
+    },
+    "ware_press": {
+      "path": "assets/ware_press.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Fruit press, empty"
+    },
+    "ware_grill": {
+      "path": "assets/ware_grill.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Fire grill, empty"
+    },
+    "button_1": {
+      "path": "assets/button_1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Bone button, seen from directly above"
+    },
+    "button_2": {
+      "path": "assets/button_2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Moss button, seen from directly above"
+    },
+    "button_3": {
+      "path": "assets/button_3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Sea button, seen from directly above"
+    },
+    "button_4": {
+      "path": "assets/button_4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Plum button, seen from directly above"
+    },
+    "button_5": {
+      "path": "assets/button_5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Brick button, seen from directly above"
+    },
+    "button_6": {
+      "path": "assets/button_6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Honey button, seen from directly above"
+    },
+    "button_7": {
+      "path": "assets/button_7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pearl button, seen from directly above"
+    },
+    "button_8": {
+      "path": "assets/button_8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Moon button, seen from directly above"
+    },
+    "dish_m1": {
+      "path": "assets/dish_m1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Carrot broth (carrot, loose leaf)"
+    },
+    "dish_m2": {
+      "path": "assets/dish_m2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Thyme porridge (rice bowl, thyme sprig)"
+    },
+    "dish_m3": {
+      "path": "assets/dish_m3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Buttered loaf (farm loaf, butter)"
+    },
+    "dish_m4": {
+      "path": "assets/dish_m4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Acorn cookies (oat cookie, acorn)"
+    },
+    "dish_m5": {
+      "path": "assets/dish_m5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Onion and cheese pie (onion, wheel cheese)"
+    },
+    "dish_m6": {
+      "path": "assets/dish_m6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Hedge berry juice (strawberry, cherries)"
+    },
+    "dish_m7": {
+      "path": "assets/dish_m7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Mushroom stew (cap mushroom, onion)"
+    },
+    "dish_m8": {
+      "path": "assets/dish_m8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Lantern pumpkin feast (broccoli crown, garlic, pine cutting)"
+    },
+    "dish_p1": {
+      "path": "assets/dish_p1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cockle chowder (cockle, milk, carrot)"
+    },
+    "dish_p2": {
+      "path": "assets/dish_p2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Grilled shrimp (shrimp, garlic)"
+    },
+    "dish_p3": {
+      "path": "assets/dish_p3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Harbour fish roll (river fish, farm loaf)"
+    },
+    "dish_p4": {
+      "path": "assets/dish_p4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pear fizz (pear, loose leaf)"
+    },
+    "dish_p5": {
+      "path": "assets/dish_p5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Squid rice (squid, rice bowl)"
+    },
+    "dish_p6": {
+      "path": "assets/dish_p6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Captain’s biscuit (long loaf, brass bell)"
+    },
+    "dish_p7": {
+      "path": "assets/dish_p7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Chilli crab (crab, ember chilli)"
+    },
+    "dish_p8": {
+      "path": "assets/dish_p8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Lighthouse platter (crab, sweetcorn, anchor)"
+    },
+    "dish_d1": {
+      "path": "assets/dish_d1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Kiln flatbread (wheat ear, garlic)"
+    },
+    "dish_d2": {
+      "path": "assets/dish_d2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Spiced skewers (sausage, ember chilli)"
+    },
+    "dish_d3": {
+      "path": "assets/dish_d3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Mango cooler (pineapple, milk)"
+    },
+    "dish_d4": {
+      "path": "assets/dish_d4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Clay pot lentils (sweetcorn, ember chilli, clay brick)"
+    },
+    "dish_d5": {
+      "path": "assets/dish_d5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Honey twists (croissant, honey cordial)"
+    },
+    "dish_d6": {
+      "path": "assets/dish_d6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Stuffed aubergine (aubergine, wheel cheese)"
+    },
+    "dish_d7": {
+      "path": "assets/dish_d7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Drumstick rice (drumstick, rice bowl)"
+    },
+    "dish_d8": {
+      "path": "assets/dish_d8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Caravan banquet (smoked rib, aubergine, tall jar)"
+    },
+    "dish_c1": {
+      "path": "assets/dish_c1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Strawberry whip (strawberry, milk)"
+    },
+    "dish_c2": {
+      "path": "assets/dish_c2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Apple turnover (apple, farm loaf)"
+    },
+    "dish_c3": {
+      "path": "assets/dish_c3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cloud pancakes (rice bowl, egg)"
+    },
+    "dish_c4": {
+      "path": "assets/dish_c4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Milk tea pudding (milk tea, clotted cream)"
+    },
+    "dish_c5": {
+      "path": "assets/dish_c5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Chime waffles (long loaf, wind chime)"
+    },
+    "dish_c6": {
+      "path": "assets/dish_c6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pineapple sundae (pineapple, clotted cream)"
+    },
+    "dish_c7": {
+      "path": "assets/dish_c7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Orchard tart (grapes, set custard)"
+    },
+    "dish_c8": {
+      "path": "assets/dish_c8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Rainbow layer cake (set custard, clotted cream, balloon)"
+    },
+    "dish_f1": {
+      "path": "assets/dish_f1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Snow dumplings (wheat ear, bacon)"
+    },
+    "dish_f2": {
+      "path": "assets/dish_f2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Pass noodles (long loaf, cap mushroom)"
+    },
+    "dish_f3": {
+      "path": "assets/dish_f3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Frosted cocoa (black coffee, ring doughnut)"
+    },
+    "dish_f4": {
+      "path": "assets/dish_f4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Toasted cheese (wheel cheese, long loaf)"
+    },
+    "dish_f5": {
+      "path": "assets/dish_f5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Winter pear bake (pear, butter)"
+    },
+    "dish_f6": {
+      "path": "assets/dish_f6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ice glass jelly (grapes, ice block)"
+    },
+    "dish_f7": {
+      "path": "assets/dish_f7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Slow rib stew (smoked rib, aubergine)"
+    },
+    "dish_f8": {
+      "path": "assets/dish_f8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Midwinter table (prime steak, broccoli crown, sleigh bell)"
+    },
+    "dish_e1": {
+      "path": "assets/dish_e1.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Cinder toast (farm loaf, ember chilli)"
+    },
+    "dish_e2": {
+      "path": "assets/dish_e2.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Lava noodles (croissant, ember chilli)"
+    },
+    "dish_e3": {
+      "path": "assets/dish_e3.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Smoked corn (sweetcorn, butter)"
+    },
+    "dish_e4": {
+      "path": "assets/dish_e4.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Ridge burger (prime steak, farm loaf)"
+    },
+    "dish_e5": {
+      "path": "assets/dish_e5.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Molten cake (party cake, hot spring)"
+    },
+    "dish_e6": {
+      "path": "assets/dish_e6.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Fire grape punch (grapes, ember chilli)"
+    },
+    "dish_e7": {
+      "path": "assets/dish_e7.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "Lobster boil (lobster, sweetcorn)"
+    },
+    "dish_e8": {
+      "path": "assets/dish_e8.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "description": "The long supper (lobster, prime steak, falling spark)"
+    },
+    "scene_moss_base": {
+      "path": "assets/scene_moss_base.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": false,
+      "description": "The Mossy Ladle, Fernhollow Wood. A soup house under an old oak."
+    },
+    "scene_moss_path": {
+      "path": "assets/scene_moss_path.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "clear the path"
+    },
+    "scene_moss_walls": {
+      "path": "assets/scene_moss_walls.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "mend the walls"
+    },
+    "scene_moss_roof": {
+      "path": "assets/scene_moss_roof.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "raise the roof"
+    },
+    "scene_moss_windows": {
+      "path": "assets/scene_moss_windows.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "fit the windows"
+    },
+    "scene_moss_door": {
+      "path": "assets/scene_moss_door.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "hang the door"
+    },
+    "scene_moss_tables": {
+      "path": "assets/scene_moss_tables.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "set out tables"
+    },
+    "scene_moss_garden": {
+      "path": "assets/scene_moss_garden.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "plant the garden"
+    },
+    "scene_moss_lights": {
+      "path": "assets/scene_moss_lights.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "light the lanterns"
+    },
+    "scene_pier_base": {
+      "path": "assets/scene_pier_base.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": false,
+      "description": "The Salted Oar, Gullwater Pier. A ferry hull turned upside down, with a stove in it."
+    },
+    "scene_pier_path": {
+      "path": "assets/scene_pier_path.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "clear the path"
+    },
+    "scene_pier_walls": {
+      "path": "assets/scene_pier_walls.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "mend the walls"
+    },
+    "scene_pier_roof": {
+      "path": "assets/scene_pier_roof.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "raise the roof"
+    },
+    "scene_pier_windows": {
+      "path": "assets/scene_pier_windows.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "fit the windows"
+    },
+    "scene_pier_door": {
+      "path": "assets/scene_pier_door.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "hang the door"
+    },
+    "scene_pier_tables": {
+      "path": "assets/scene_pier_tables.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "set out tables"
+    },
+    "scene_pier_garden": {
+      "path": "assets/scene_pier_garden.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "plant the garden"
+    },
+    "scene_pier_lights": {
+      "path": "assets/scene_pier_lights.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "light the lanterns"
+    },
+    "scene_dune_base": {
+      "path": "assets/scene_dune_base.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": false,
+      "description": "The Ninth Kiln, Amber Dunes. A bakery the wind buries twice a year."
+    },
+    "scene_dune_path": {
+      "path": "assets/scene_dune_path.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "clear the path"
+    },
+    "scene_dune_walls": {
+      "path": "assets/scene_dune_walls.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "mend the walls"
+    },
+    "scene_dune_roof": {
+      "path": "assets/scene_dune_roof.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "raise the roof"
+    },
+    "scene_dune_windows": {
+      "path": "assets/scene_dune_windows.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "fit the windows"
+    },
+    "scene_dune_door": {
+      "path": "assets/scene_dune_door.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "hang the door"
+    },
+    "scene_dune_tables": {
+      "path": "assets/scene_dune_tables.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "set out tables"
+    },
+    "scene_dune_garden": {
+      "path": "assets/scene_dune_garden.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "plant the garden"
+    },
+    "scene_dune_lights": {
+      "path": "assets/scene_dune_lights.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "light the lanterns"
+    },
+    "scene_cloud_base": {
+      "path": "assets/scene_cloud_base.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": false,
+      "description": "The Drifting Plum, Highbough Orchard. A dessert parlour moored to a hilltop."
+    },
+    "scene_cloud_path": {
+      "path": "assets/scene_cloud_path.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "clear the path"
+    },
+    "scene_cloud_walls": {
+      "path": "assets/scene_cloud_walls.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "mend the walls"
+    },
+    "scene_cloud_roof": {
+      "path": "assets/scene_cloud_roof.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "raise the roof"
+    },
+    "scene_cloud_windows": {
+      "path": "assets/scene_cloud_windows.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "fit the windows"
+    },
+    "scene_cloud_door": {
+      "path": "assets/scene_cloud_door.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "hang the door"
+    },
+    "scene_cloud_tables": {
+      "path": "assets/scene_cloud_tables.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "set out tables"
+    },
+    "scene_cloud_garden": {
+      "path": "assets/scene_cloud_garden.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "plant the garden"
+    },
+    "scene_cloud_lights": {
+      "path": "assets/scene_cloud_lights.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "light the lanterns"
+    },
+    "scene_frost_base": {
+      "path": "assets/scene_frost_base.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": false,
+      "description": "The Quiet Kettle, Hushwind Pass. A tea house where the snow is polite."
+    },
+    "scene_frost_path": {
+      "path": "assets/scene_frost_path.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "clear the path"
+    },
+    "scene_frost_walls": {
+      "path": "assets/scene_frost_walls.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "mend the walls"
+    },
+    "scene_frost_roof": {
+      "path": "assets/scene_frost_roof.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "raise the roof"
+    },
+    "scene_frost_windows": {
+      "path": "assets/scene_frost_windows.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "fit the windows"
+    },
+    "scene_frost_door": {
+      "path": "assets/scene_frost_door.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "hang the door"
+    },
+    "scene_frost_tables": {
+      "path": "assets/scene_frost_tables.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "set out tables"
+    },
+    "scene_frost_garden": {
+      "path": "assets/scene_frost_garden.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "plant the garden"
+    },
+    "scene_frost_lights": {
+      "path": "assets/scene_frost_lights.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "light the lanterns"
+    },
+    "scene_ember_base": {
+      "path": "assets/scene_ember_base.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": false,
+      "description": "The Last Cinder, Smoulder Ridge. A grill house on a volcano that mostly behaves."
+    },
+    "scene_ember_path": {
+      "path": "assets/scene_ember_path.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "clear the path"
+    },
+    "scene_ember_walls": {
+      "path": "assets/scene_ember_walls.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "mend the walls"
+    },
+    "scene_ember_roof": {
+      "path": "assets/scene_ember_roof.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "raise the roof"
+    },
+    "scene_ember_windows": {
+      "path": "assets/scene_ember_windows.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "fit the windows"
+    },
+    "scene_ember_door": {
+      "path": "assets/scene_ember_door.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "hang the door"
+    },
+    "scene_ember_tables": {
+      "path": "assets/scene_ember_tables.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "set out tables"
+    },
+    "scene_ember_garden": {
+      "path": "assets/scene_ember_garden.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "plant the garden"
+    },
+    "scene_ember_lights": {
+      "path": "assets/scene_ember_lights.png",
+      "width": 1200,
+      "height": 900,
+      "transparent": true,
+      "description": "light the lanterns"
+    },
+    "card_1_1": {
+      "path": "assets/card_1_1.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Fernhollow walks: pine forest"
+    },
+    "card_1_2": {
+      "path": "assets/card_1_2.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Fernhollow walks: mushroom ring"
+    },
+    "card_1_3": {
+      "path": "assets/card_1_3.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Fernhollow walks: owl at dusk"
+    },
+    "card_1_4": {
+      "path": "assets/card_1_4.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Fernhollow walks: footbridge"
+    },
+    "card_1_5": {
+      "path": "assets/card_1_5.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Fernhollow walks: butterfly glade"
+    },
+    "card_1_6": {
+      "path": "assets/card_1_6.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Fernhollow walks: woodland camp"
+    },
+    "card_2_1": {
+      "path": "assets/card_2_1.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Harbour days: sailing sloop"
+    },
+    "card_2_2": {
+      "path": "assets/card_2_2.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Harbour days: breaking wave"
+    },
+    "card_2_3": {
+      "path": "assets/card_2_3.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Harbour days: spiral shell"
+    },
+    "card_2_4": {
+      "path": "assets/card_2_4.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Harbour days: signal tower"
+    },
+    "card_2_5": {
+      "path": "assets/card_2_5.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Harbour days: octopus"
+    },
+    "card_2_6": {
+      "path": "assets/card_2_6.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Harbour days: harbour sunrise"
+    },
+    "card_3_1": {
+      "path": "assets/card_3_1.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Kitchen heroes: frying pan"
+    },
+    "card_3_2": {
+      "path": "assets/card_3_2.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Kitchen heroes: chef knife"
+    },
+    "card_3_3": {
+      "path": "assets/card_3_3.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Kitchen heroes: wooden spoon"
+    },
+    "card_3_4": {
+      "path": "assets/card_3_4.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Kitchen heroes: salt cellar"
+    },
+    "card_3_5": {
+      "path": "assets/card_3_5.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Kitchen heroes: laid table"
+    },
+    "card_3_6": {
+      "path": "assets/card_3_6.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Kitchen heroes: oven mitts"
+    },
+    "card_4_1": {
+      "path": "assets/card_4_1.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Night market: paper lantern"
+    },
+    "card_4_2": {
+      "path": "assets/card_4_2.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Night market: striped tent"
+    },
+    "card_4_3": {
+      "path": "assets/card_4_3.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Night market: theatre masks"
+    },
+    "card_4_4": {
+      "path": "assets/card_4_4.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Night market: fiddle"
+    },
+    "card_4_5": {
+      "path": "assets/card_4_5.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Night market: crescent moon"
+    },
+    "card_4_6": {
+      "path": "assets/card_4_6.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Night market: fireworks"
+    },
+    "card_5_1": {
+      "path": "assets/card_5_1.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Weather album: rainbow"
+    },
+    "card_5_2": {
+      "path": "assets/card_5_2.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Weather album: thunderstorm"
+    },
+    "card_5_3": {
+      "path": "assets/card_5_3.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Weather album: snowfall"
+    },
+    "card_5_4": {
+      "path": "assets/card_5_4.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Weather album: gusting wind"
+    },
+    "card_5_5": {
+      "path": "assets/card_5_5.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Weather album: high sun"
+    },
+    "card_5_6": {
+      "path": "assets/card_5_6.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Weather album: morning fog"
+    },
+    "card_6_1": {
+      "path": "assets/card_6_1.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Long roads: camel caravan"
+    },
+    "card_6_2": {
+      "path": "assets/card_6_2.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Long roads: folded map"
+    },
+    "card_6_3": {
+      "path": "assets/card_6_3.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Long roads: compass"
+    },
+    "card_6_4": {
+      "path": "assets/card_6_4.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Long roads: roadside tent"
+    },
+    "card_6_5": {
+      "path": "assets/card_6_5.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Long roads: steam train"
+    },
+    "card_6_6": {
+      "path": "assets/card_6_6.png",
+      "width": 300,
+      "height": 400,
+      "transparent": false,
+      "description": "Long roads: mountain pass"
+    },
+    "ui_energy": {
+      "path": "assets/ui_energy.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "energy bolt"
+    },
+    "ui_coin": {
+      "path": "assets/ui_coin.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "coin stamped with a ladle"
+    },
+    "ui_gem": {
+      "path": "assets/ui_gem.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "rose gem"
+    },
+    "ui_ticket": {
+      "path": "assets/ui_ticket.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "quick-cook ticket"
+    },
+    "ui_thread": {
+      "path": "assets/ui_thread.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "spool of thread"
+    },
+    "ui_chest": {
+      "path": "assets/ui_chest.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "treasure chest"
+    },
+    "ui_pack": {
+      "path": "assets/ui_pack.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "sealed postcard envelope"
+    },
+    "ui_egg": {
+      "path": "assets/ui_egg.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "heart-marked egg"
+    },
+    "ui_nav_helpers": {
+      "path": "assets/ui_nav_helpers.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "smiling egg"
+    },
+    "ui_part": {
+      "path": "assets/ui_part.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "half-woven basket, for generator parts"
+    },
+    "ui_hammer": {
+      "path": "assets/ui_hammer.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "repair hammer"
+    },
+    "ui_nav_house": {
+      "path": "assets/ui_nav_house.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "little restaurant"
+    },
+    "ui_nav_book": {
+      "path": "assets/ui_nav_book.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "recipe book"
+    },
+    "ui_nav_shelf": {
+      "path": "assets/ui_nav_shelf.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "pantry shelf"
+    },
+    "ui_nav_goals": {
+      "path": "assets/ui_nav_goals.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "pennant"
+    },
+    "ui_nav_shop": {
+      "path": "assets/ui_nav_shop.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true,
+      "description": "market stall"
+    }
+  }
+}
