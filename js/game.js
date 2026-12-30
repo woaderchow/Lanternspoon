@@ -22,7 +22,9 @@ const G = (() => {
   const wareOpen = w => S.day >= WARES[w].day;
   /* New recipes appear as the restaurant is repaired */
   const recipeOpen = r => r.stage === S.stage && r.order < 2 + Math.ceil(S.renos.length * (stage().recipes.length - 2) / 8) && wareOpen(r.ware) && r.needs.every(([c]) => chainOpen(c));
-  const openRecipes = () => menu().filter(recipeOpen);
+  /* The menu only changes with the day, the restaurant, its repairs or a new basket, so it is worked out once for each */
+  let menuKey = '', menuNow = [];
+  const openRecipes = () => { const k = S.stage + '|' + S.day + '|' + S.renos.length + '|' + S.gens.join(); if (k !== menuKey) { menuKey = k; menuNow = menu().filter(recipeOpen); } return menuNow; };
 
   /* ---- items ---- food {t:'f',c,l} generator {t:'g',c,l} cookware {t:'w',c,in,cook,end} dish {t:'d',c} chest {t:'b',n} */
   const F = (c, l) => ({ t: 'f', c, l }), GN = (c, l) => ({ t: 'g', c, l });
@@ -246,9 +248,10 @@ const G = (() => {
   function readiness(o) { const used = new Set(); return o.wants.map(w => { const i = S.board.findIndex((it, k) => !used.has(k) && match(w, it)); if (i >= 0) used.add(i); return i; }); }
   /* Would serving this order take the last ingredient of a dish that is ready to cook for someone else? Returns that order. Only looks at the first three, the ones on screen. */
   function robs(o) {
+    const dishes = S.orders.slice(0, 3).filter(q => q !== o && q.wants.some(w => w.dish)); if (!dishes.length || o.wants.every(w => w.dish)) return null;
     const take = new Set(readiness(o)), made = d => S.board.some(x => x && (x.t === 'd' && x.c === d || x.t === 'w' && x.cook === d));
     const can = (r, gone) => S.board.some(w => { if (!w || w.t !== 'w' || w.c !== r.ware) return false; const need = r.needs.map(x => x.join()); if (!w.cook && has(r.needs, w.in)) w.in.forEach(x => need.splice(need.indexOf(x.join()), 1)); const used = new Set(gone); return need.every(x => { const i = S.board.findIndex((it, k) => it && it.t === 'f' && it.c + ',' + it.l === x && !used.has(k)); used.add(i); return i >= 0; }); });
-    return S.orders.slice(0, 3).find(q => q !== o && q.wants.some(w => w.dish && !made(w.dish) && can(RECIPES[w.dish], []) && !can(RECIPES[w.dish], take))) || null;
+    return dishes.find(q => q.wants.some(w => w.dish && !made(w.dish) && can(RECIPES[w.dish], []) && !can(RECIPES[w.dish], take))) || null;
   }
   function serve(id) {
     const k = S.orders.findIndex(o => o.id === id), o = S.orders[k]; if (!o) return; const r = readiness(o); if (r.includes(-1)) return emit('missing', { o });

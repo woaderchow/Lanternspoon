@@ -43,6 +43,7 @@
       <div class="res num">${icon.coins()}${s.coins}</div><button class="res num" data-a="shop" aria-label="Gems">${icon.gems()}${s.gems}</button>
       <button class="gear" data-a="settings" aria-label="Settings"><i></i><i></i><i></i></button>`);
   }
+  let scenery = false; /* the big paintings wait until the board can be played */
   const ahead_ = () => G.venueDone() ? S().open.find(v => !G.venueDone(v) && G.canTravel(v)) : null;
   function drawCustomers() {
     const s = S(), el = $('#customers'), x = el.scrollLeft;
@@ -50,12 +51,12 @@
       : s.orders.map(o => ({ o, r: G.readiness(o) })).map(({ o, r }) => { const all = !r.includes(-1), held = all && G.robs(o), ok = all && !held, f = guest(o.who, ok);
         return `<div class="cust ${ok ? 'ready' : ''}" data-o="${o.id}"><button class="face ${f.pal ? 'pal' : ''}" data-a="who" data-w="${o.who}" aria-label="About ${esc(f.name)}">${f.face}</button><div class="ask"><b>${f.name}</b><div class="wants">${o.wants.map((w, i) => `<button class="want ${r[i] >= 0 ? 'ok' : ''}" style="--t:${w.dish ? '#fff' : tint(w.c)}" data-a="want" data-o="${o.id}" data-i="${i}" aria-label="${w.dish ? RECIPES[w.dish].name : CHAINS[w.c].items[w.l - 1][0]}">${wantPic(w)}</button>`).join('')}</div>${held ? `<button class="pay hold" data-a="servenow" data-o="${o.id}" aria-label="Saved for ${esc(guest(held.who).name)}’s dish. Serve now anyway">Serve now</button>` : `<div class="pay">${icon.coins()}${o.coins}${o.extra ? Object.keys(o.extra).map(k => icon[k]()).join('') : ''}</div>`}</div></div>`; }).join('');
     if (el.dataset.h !== html) { el.dataset.h = html; const old = new Map([...el.querySelectorAll('.cust')].map(d => [d.dataset.o, d])), t = document.createElement('template'); t.innerHTML = html; const kids = [...t.content.children].map(d => { const o = old.get(d.dataset.o); return o && o.outerHTML === d.outerHTML ? o : d; }); el.replaceChildren(...kids); el.scrollLeft = x; }
-    const bk = s.stage + s.renos.join(); if ($('#back').dataset.k !== bk) { $('#back').dataset.k = bk; $('#back').innerHTML = sceneHTML(s.stage, s.renos); }
+    const bk = s.stage + s.renos.join(); if (scenery && $('#back').dataset.k !== bk) { $('#back').dataset.k = bk; $('#back').innerHTML = sceneHTML(s.stage, s.renos); }
   }
   /* Things to act on come first. When they appear or go, the row ignores taps for a moment so a quick finger never lands on a neighbour. */
-  let chipKey = '', chipAt = 0;
+  let chipKey = '', chipAt = 0, loose_ = 0;
   function drawEvents() {
-    const s = S(), f = s.fever, L = G.ledgerReady(), sp = G.spares().length, parts = G.looseParts(), acts = [], add = (k, h) => acts.push([k, h]);
+    const s = S(), f = s.fever, L = G.ledgerReady(), sp = G.spares().length, parts = loose_ = G.looseParts(), acts = [], add = (k, h) => acts.push([k, h]);
     if (fresh) add('refresh', '<button class="chip fresh" data-a="refresh"><i></i>Refresh to update</button>');
     if (s.parcels.length) add('parcel', `<button class="chip go" data-a="parcel" aria-label="Unpack ${s.parcels.length} parcels">${icon.chest()} Unpack ${s.parcels.length}</button>`);
     if (parts) add('parts', `<button class="chip go" data-a="parts" aria-label="Use ${parts} loose ${parts === 1 ? 'part' : 'parts'}">${icon.part()} Use ${parts} ${parts === 1 ? 'part' : 'parts'}</button>`);
@@ -67,7 +68,7 @@
     set($('#events'), acts.map(x => x[1]).join('') + `<button class="chip" data-a="map">Map</button><button class="chip" data-a="tin">${icon.thread()} <span class="wd">Button tin</span> ${s.thread}</button>${L > 0 ? '' : '<button class="chip" data-a="ledger"><span class="wd">Supper ledger</span><span class="sh">Ledger</span></button>'}<button class="chip" data-a="cards">${icon.pack()} Cards</button>`);
   }
   function drawNav() {
-    const s = S(), r = G.nextReno(), goals = GOALS.filter(g => !s.goals.got[g.id] && (s.goals.n[g.id] || 0) >= g.n).length, nw = Object.keys(s.found).filter(k => !s.claimed[k]).length;
+    const s = S(), r = G.nextReno(), goals = GOALS.filter(g => !s.goals.got[g.id] && (s.goals.n[g.id] || 0) >= g.n).length, nw = Object.keys(s.found).length - Object.keys(s.claimed).length;
     const b = (a, t, d) => `<button data-a="${a}">${pic('ui_nav_' + a, '', 'nv')}<span>${t}</span>${d || ''}</button>`, n = x => x ? `<span class="dot">${x}</span>` : '';
     set($('#nav'), b('house', 'Restaurant', (r && s.coins >= r.cost) || (s.dayDone && G.venueDone() && s.open.some(v => !G.venueDone(v))) ? `<span class="dot h">${icon.hammer()}</span>` : '') + b('book', 'Recipes', n(nw)) + b('shelf', 'Pantry', s.storage.length ? `<span class="dot" style="background:#2c6e86">${s.storage.length}</span>` : '') + b('helpers', 'Snacklings', n(s.choose.length)) + b('goals', 'Goals', n(goals)) + b('shop', 'Shop', n(G.shopState().gift ? 0 : 1)));
   }
@@ -90,8 +91,8 @@
     if (it.t === 'w') { const left = it.end - Date.now(); n = WARES[it.c].name; d = it.cook ? left > 0 ? `${WARES[it.c].verb} ${RECIPES[it.cook].name}, ${time(left)}` : 'Done! Tap to plate up.' : it.in.length ? (p => p && p.missing.length ? `For ${RECIPES[p.id].name}, still needs ${p.missing.map(([c, l]) => CHAINS[c].items[l - 1][0].toLowerCase()).join(' and ')}.` : p ? `Ready to finish ${RECIPES[p.id].name}.` : 'Tap to take an ingredient back out.')(G.rest(sel)) : 'Drag recipe ingredients in here.';
       b = it.cook && left > 0 ? `<button class="btn ok" data-a="skip">${icon.tickets()} ${S().tickets}</button>` : `<button class="btn alt" data-a="ware" data-w="${it.c}">Recipes</button>`; }
     const mini = (a, art, label, cls = '') => `<button class="mini ${cls}" data-a="${a}">${art}<span>${label}</span></button>`;
-    if (it.t !== 'w' && it.t !== 'b') b = (it.t === 'f' && !CHAINS[it.c].use ? mini('uses', pic('ui_nav_book', '', 'nv'), 'Recipes', 'gold') : (it.c === 'en' || it.c === 'co') && G.boosters().length > 1 ? mini('collect', pic('ui_' + (it.c === 'en' ? 'energy' : 'coin'), '', 'nv'), `Take all ${G.boosters().length}`, 'gold') : it.t === 'g' && G.looseParts() ? mini('parts', pic('ui_part', '', 'nv'), 'Use parts', 'gold') : '') + mini('store', pic('ui_nav_shelf', '', 'nv'), 'Store') + (G.canSell(sel) ? mini('sell', pic('ui_coin', '', 'nv'), `Sell ${G.sellPrice(it)}`) : '');
-    el.innerHTML = `<div class="t"><b>${n}</b>${d}</div>${b}`;
+    if (it.t !== 'w' && it.t !== 'b') b = (it.t === 'f' && !CHAINS[it.c].use ? mini('uses', pic('ui_nav_book', '', 'nv'), 'Recipes', 'gold') : (it.c === 'en' || it.c === 'co') && G.boosters().length > 1 ? mini('collect', pic('ui_' + (it.c === 'en' ? 'energy' : 'coin'), '', 'nv'), `Take all ${G.boosters().length}`, 'gold') : it.t === 'g' && loose_ ? mini('parts', pic('ui_part', '', 'nv'), 'Use parts', 'gold') : '') + mini('store', pic('ui_nav_shelf', '', 'nv'), 'Store') + (G.canSell(sel) ? mini('sell', pic('ui_coin', '', 'nv'), `Sell ${G.sellPrice(it)}`) : '');
+    el.innerHTML = `<div class="t ${(b.match(/class="mini/g) || []).length > 2 && it.t === 'g' ? 'snug' : ''}"><b>${n}</b><span>${d}</span></div>${b}`;
   }
   let queued = false;
   function draw() { queued = false; if (sel >= 0 && !S().board[sel]) sel = -1; drawHud(); drawCustomers(); drawEvents(); drawNav(); drawBoard(); drawInfo(); drawFill(); coach(); if (sheet) sheet(); autoServe(); tellHeld(); }
@@ -122,9 +123,9 @@
 
   /* ---------- tutorial ---------- */
   /* The first dish anyone orders gets one pointer, until its recipe has been opened */
-  const firstDish = () => S().tipDish || Object.keys(S().served).length || S().dayDone || S().board.some(x => x && (x.t === 'd' || x.t === 'w' && x.cook)) ? null : S().orders.slice(0, 2).flatMap(o => o.wants).find(w => w.dish)?.dish;
+  const firstDish = () => S().tipDish || S().day > 12 || S().dayDone || Object.keys(S().served).length || S().board.some(x => x && (x.t === 'd' || x.t === 'w' && x.cook)) ? null : S().orders.slice(0, 2).flatMap(o => o.wants).find(w => w.dish)?.dish;
   function coach() {
-    const el = $('#coach'), t = S().tut; if (t > 2 && firstDish() && modal.hidden) { const v = $('#stage').getBoundingClientRect(); el.hidden = false; el.textContent = `Someone wants a cooked dish! Tap the ${RECIPES[firstDish()].name.toLowerCase()} to see how to make it`; el.style.left = v.left + v.width / 2 + 'px'; el.style.maxWidth = v.width - 16 + 'px'; el.style.top = v.bottom + 6 + 'px'; return; }
+    const el = $('#coach'), t = S().tut; if (t > 2 && firstDish() && modal.hidden) { const v = $('#stage').getBoundingClientRect(); el.hidden = false; el.textContent = `Tap the ${RECIPES[firstDish()].name.toLowerCase()} to see how to cook it`; el.style.left = v.left + v.width / 2 + 'px'; el.style.maxWidth = v.width - 16 + 'px'; el.style.top = v.bottom + 6 + 'px'; return; }
     if (t > 2 || S().day > 1 || !modal.hidden) { el.hidden = true; return; }
     el.hidden = false; el.textContent = ['Tap the garden basket to pick vegetables', 'Drag one item onto its twin to merge them', 'Make what your customers want. They take it as soon as it is ready'][t];
     const r = board.getBoundingClientRect(); el.style.left = r.left + r.width / 2 + 'px'; el.style.maxWidth = r.width - 16 + 'px'; el.style.top = r.bottom - el.offsetHeight - 10 + 'px';
@@ -238,7 +239,7 @@
   function book() {
     const s = S(), tabs = `<div class="tabs"><button class="${tab === 'items' ? 'on' : ''}" data-a="tab" data-w="items">Ingredients</button><button class="${tab === 'away' ? 'on' : ''}" data-a="tab" data-w="away">Far foods</button><button class="${tab === 'tools' ? 'on' : ''}" data-a="tab" data-w="tools">Tools</button>${STAGES.map((x, i) => s.open.includes(x.id) ? `<button class="${tab === i ? 'on' : ''}" data-a="tab" data-w="${i}">${x.name}</button>` : '').join('')}</div>`;
     const claimable = Object.keys(s.found).filter(k => !s.claimed[k]).length;
-    const claim = claimable ? `<button class="btn ok" data-a="claimfound">Collect gems for ${claimable} new discoveries</button>` : '';
+    const claim = claimable ? `<button class="btn ok" data-a="claimfound">Collect gems for ${claimable} new ${claimable === 1 ? 'discovery' : 'discoveries'}</button>` : '';
     let b;
     if (tab === 'items' || tab === 'away') b = Object.keys(CHAINS).filter(c => !CHAINS[c].use && (tab === 'items') === (FOOD.includes(c) || G.chainOpen(c)) && (FOOD.includes(c) || (CHAINS[c].region ? CHAINS[c].items.some((_, k) => s.found[`${c}_${k + 1}`]) : s.open.includes(GENS[c]?.venue)))).map(c => `<h3 class="chain">${CHAINS[c].name}</h3><div class="tiles lazy">${CHAINS[c].items.map((x, k) => { const f = s.found[`${c}_${k + 1}`]; return f ? `<button class="tile ${s.claimed[`${c}_${k + 1}`] ? '' : 'new'}" style="--t:${tint(c)}" data-a="src" data-w="${c}" data-i="${k + 1}" aria-label="${esc(x[0])}">${foodPic(c, k + 1)}</button>` : '<div class="tile no" title="Not found yet">?</div>'; }).join('')}</div>`).join('') || '<p>Foods from other regions are kept here once you find them.</p>';
     else if (tab === 'tools') { const t = WORLD.tools.filter(x => s.tools[x[0]]); b = `<p>${t.length} of ${WORLD.tools.length} tools used. Cook with one three times to master it, and its dishes finish 25% faster.</p><div class="tiles">${t.map(x => `<button class="tile" data-a="tool" data-w="${x[0]}">${pic(x[0], x[1])}<span class="lv">${s.tools[x[0]] >= 3 ? 'Mastered' : s.tools[x[0]] + '/3'}</span></button>`).join('')}</div>`; }
@@ -379,7 +380,7 @@
 
   /* ---------- buttons ---------- */
   document.addEventListener('click', e => {
-    if (e.target === modal) return close(); const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, w = b.dataset.w, s = S(); if (b.classList.contains('chip') && Date.now() - chipAt < 350) return; lastTouch = Date.now(); blip(480, .04);
+    if (e.target === modal) return close(); const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, w = b.dataset.w, s = S(); if (b.classList.contains('chip') && Date.now() - chipAt < 450) return; lastTouch = Date.now(); blip(480, .04);
     if (a !== 'reset') armed = false;
     ({
       close, house: () => show(house), book: () => show(book), shelf: () => { shelfSel = -1; show(shelf); }, goals: () => show(goals), shop: () => show(shop), cards: () => show(cards), zoom: () => { const f = sheet, id = w, n = b.dataset.n; show(() => sheetHTML(esc(n), `<div class="zoom ${id.startsWith('card') ? 'pc' : ''}">${pic(id, n)}</div><button class="btn" data-a="back">Back</button>`)); back = f; }, back: () => { const f = back; back = null; if (f) { sheet = f; modal.innerHTML = ''; f(); if (sheet === f && back === null) sheet = f; } else close(); }, map: () => show(map), region: () => show(regionSheet(w)), venue: () => show(venueSheet(w)), travel: () => { close(); sel = -1; G.travel(w); }, who: () => w.startsWith('h:') ? show(palSheet(w.slice(2))) : show(whoSheet(w)),
@@ -421,14 +422,16 @@
   /* Pictures the player can meet soon, most urgent first */
   function soon() {
     const s = S(), open = Object.keys(CHAINS).filter(c => CHAINS[c].use || G.chainOpen(c)), up = c => CHAINS[c].items.map((_, k) => `item_${c}_${k + 1}`);
-    return { now: [...[...ART_IDS].filter(i => i.startsWith('ui_')), ...[...document.querySelectorAll('#app img')].filter(i => !i.closest('#back')).map(i => i.src.match(/(?:assets|world)\/(\w+)\.(?:png|webp|jpg)/)?.[1])],
+    return { now: [...[...ART_IDS].filter(i => i.startsWith('ui_')), ...[...document.querySelectorAll('#app img')].filter(i => !i.closest('#back,.face')).map(i => i.src.match(/(?:assets|world)\/(\w+)\.(?:png|webp|jpg)/)?.[1])],
       later: [...FOLK.map(f => f.id + '_portrait'), ...open.filter(c => !CHAINS[c].region).flatMap(up), ...G.menu().flatMap(r => r.needs.filter(([c]) => CHAINS[c].region).flatMap(([c, l]) => CHAINS[c].items.slice(0, l).map(x => x[1]))), ...Object.keys(GENS).filter(G.genOpen).map(k => GENS[k].art || 'gen_' + k), ...Object.keys(WARES).map(k => 'ware_' + k), ...G.openRecipes().map(r => r.art), ...s.team.map(id => palArt(id)), ...BUTTONS.map((_, k) => 'button_' + (k + 1)), G.nextReno() && `scene_${G.stage().id}_${G.nextReno().key}`] };
   }
   let ahead = ''; const lookAhead = () => { const k = [S().day, S().stage, S().renos.length].join(); if (k !== ahead) { ahead = k; Art.want(soon().later); } };
   async function boot() {
     const el = $('#boot'); el.querySelector('.bootart').innerHTML = calm ? pic('burrlet', 'Burrlet') : `<span class="live" role="img" aria-label="Burrlet" style="background-image:url(${artSrc('motion/burrlet_idle')})"></span>`; const ids = [...new Set(soon().now.filter(Boolean))]; let n = 0;
     ids.forEach(id => Art.want([id]).then(() => { el.querySelector('i').style.width = ++n / ids.length * 100 + '%'; }));
-    await Promise.race([Art.want(ids), new Promise(r => setTimeout(r, 12000))]); el.classList.add('off'); setTimeout(() => el.remove(), 450); fit(); coach(); fromLink(); setTimeout(lookAhead, 600); setInterval(lookAhead, 5000);
+    let known = false; try { known = localStorage.getItem('snacklings-ready') === '1'; } catch (e) {}
+    await Promise.race([Art.want(ids), new Promise(r => setTimeout(r, known ? 120 : 12000))]); /* a device that has played before already holds these pictures */
+    try { localStorage.setItem('snacklings-ready', '1'); } catch (e) {} el.classList.add('off'); scenery = true; drawCustomers(); setTimeout(() => el.remove(), 450); fit(); coach(); fromLink(); setTimeout(lookAhead, 600); setInterval(lookAhead, 5000);
   }
   if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
   buildBoard(); G.init(); draw(); fit(); boot(); coach(); second(); setInterval(second, 1000); document.fonts?.ready.then(() => { fit(); coach(); });

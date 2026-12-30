@@ -1,11 +1,11 @@
 {
- "build": 12,
+ "build": 13,
  "news": [
-  "Every snackling is now animated. Older ones are swapped for new friends with the same friendship",
-  "Select an ingredient and tap Recipes to see what it can make",
-  "Drop any part onto its basket, or use every loose part with one tap",
-  "Tidy now has its own button right under the board",
-  "The button tin now has animations, combos and prize celebrations",
-  "A clear Refresh to update button"
+  "Unpack all your parcels with one tap",
+  "Sell spares clears fully grown extras off the board, with Undo",
+  "Customers no longer take the last ingredient of a dish you are ready to cook",
+  "The shop has new things for gems: coin purses, stirring eggs and card packs",
+  "Hold a chest to empty it, or take all energy and coins at once",
+  "Faster start, faster recipe book and a bigger board on small phones"
  ]
 }

@@ -3,7 +3,8 @@
 const artSrc = id => id.includes('/') ? `${id}.webp?v=${ART_VERSION}` : ART_IDS.has(id) ? `assets/${id}.png?v=${ART_VERSION}` : `world/${id}.${/^(card|land)_/.test(id) ? 'jpg' : 'webp'}?v=${ART_VERSION}`;
 const thumb = id => ART_IDS.has(id) ? id : 'thumbs/' + id;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const pic = (id, alt = '', cls = 'pic') => `<img class="${cls}" src="${artSrc(id)}" alt="${esc(alt)}" draggable="false" decoding="async">`;
+const picSeen = new Map(); /* the same tag is asked for on every redraw, so each is built once */
+const pic = (id, alt = '', cls = 'pic') => { const k = id + '|' + alt + '|' + cls; let h = picSeen.get(k); if (!h) picSeen.set(k, h = `<img class="${cls}" src="${artSrc(id)}" alt="${esc(alt)}" draggable="false" decoding="async">`); return h; };
 const icon = Object.fromEntries(Object.entries({ energy: 'energy', coins: 'coin', gems: 'gem', tickets: 'ticket', thread: 'thread', chest: 'chest', pack: 'pack', part: 'part', egg: 'egg', hammer: 'hammer' }).map(([k, f]) => [k, () => pic('ui_' + f, '', 'ic')]));
 
 /* Restaurant: nine pictures on one 1536 by 1024 canvas, stacked back to front */
