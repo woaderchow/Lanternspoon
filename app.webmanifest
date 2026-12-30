@@ -8,12 +8,12 @@
  "theme_color": "#1d4e66",
  "icons": [
   {
-   "src": "icons/app-180.png",
+   "src": "icons/app-180.png?v=2",
    "sizes": "180x180",
    "type": "image/png"
   },
   {
-   "src": "icons/app-512.png",
+   "src": "icons/app-512.png?v=2",
    "sizes": "512x512",
    "type": "image/png"
   }

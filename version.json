@@ -1,10 +1,11 @@
 {
- "build": 11,
+ "build": 12,
  "news": [
-  "A world map with 10 regions and 30 restaurants",
-  "300 new snacklings to hatch and grow, some with rare coats",
-  "A first partner to choose",
-  "254 new dishes and 180 new cards",
-  "Your progress carries over"
+  "Every snackling is now animated. Older ones are swapped for new friends with the same friendship",
+  "Select an ingredient and tap Recipes to see what it can make",
+  "Drop any part onto its basket, or use every loose part with one tap",
+  "Tidy now has its own button right under the board",
+  "The button tin now has animations, combos and prize celebrations",
+  "A clear Refresh to update button"
  ]
 }

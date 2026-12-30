@@ -16,9 +16,7 @@ const menuGoal = i => Math.min(8, STAGES[i].recipes.length);
 LEGACY_STAGE.forEach((old, i) => { delete GENS[old].stage; GENS[old].venue = Object.keys(VENUE).find(v => STAGES[VENUE[v]].legacy === old); });
 Object.keys(WORLD.gens).forEach(k => GENS[k] = { ...WORLD.gens[k], out: Object.fromEntries(WORLD.gens[k].out.map(c => [c, 10])) });
 
-/* Snacklings. The first twelve grow through three ages; Bell Road families change species. */
-const LEGACY_HOME = ['fern', 'pier', 'dune', 'sky', 'frost', 'ridge'];
-HELPERS.forEach(h => { h.region = LEGACY_HOME[h.home]; h.legacy = true; h.rarity = 'Common'; });
+/* Snacklings: 130 families, 300 species */
 const CREATURES = {}; Object.entries(WORLD.creatures).forEach(([id, [name, family, age, next, rarity, region, element, skill, entry, habitat, height, weight, mood]]) => CREATURES[id] = { id, name, family, age, next, rarity, region, element, skill, entry, habitat, height, weight, mood });
 { const kinds = Object.keys(PERKS); let n = 0;
   Object.values(CREATURES).filter(c => c.age === 1).forEach(c => { const h = { id: c.id, name: c.name, region: c.region, rarity: c.rarity, about: c.entry, perk: kinds[n++ % kinds.length] }; HELPERS.push(h); HELPER[c.id] = h; }); }

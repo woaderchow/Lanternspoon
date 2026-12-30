@@ -11,7 +11,7 @@ const G = (() => {
   function fresh() {
     return { v: 2, board: Array(CELLS).fill(null), energy: TUNE.energyMax, energyAt: now(), coins: TUNE.startCoins, gems: TUNE.startGems, tickets: 3, thread: 6,
       day: 1, stage: 0, renos: [], served: {}, doneStages: [], orders: [], dayTotal: 0, dayServed: 0, dayDone: false, storage: [], slots: TUNE.storageStart, parcels: [],
-      found: {}, claimed: {}, cards: {}, setsDone: [], helpers: {}, team: [], hatched: 0, forms: {}, dex: {}, rare: {}, look: {}, choose: [], partner: 0, venues: {}, open: ['fern_1'], gens: [], crates: {}, tools: {}, met: {}, fever: null, feverRest: 0, tin: null, goals: null, ledger: { pts: 0, taken: 0, season: 1 },
+      found: {}, claimed: {}, cards: {}, setsDone: [], helpers: {}, team: [], hatched: 0, swapped: [], forms: {}, dex: {}, rare: {}, look: {}, choose: [], partner: 0, venues: {}, open: ['fern_1'], gens: [], crates: {}, tools: {}, met: {}, fever: null, feverRest: 0, tin: null, goals: null, ledger: { pts: 0, taken: 0, season: 1 },
       shop: { day: '', buys: 0, gift: false }, sound: true, tut: 0, stats: { merges: 0, served: 0 }, nextId: 1 };
   }
   const stage = () => STAGES[S.stage];
@@ -58,14 +58,14 @@ const G = (() => {
   }
   function choose(id, to) { if (!S.choose.includes(id) || !CREATURES[form(id)].next.includes(to)) return false; S.choose = S.choose.filter(x => x !== id); change(id, to); const more = CREATURES[to].next; if (grown(id) === 2 && CREATURES[to].age === 2 && more.length === 1) change(id, more[0]); emit('grew', { id, st: grown(id) }); done(); return true; }
   function meet(id, how) { /* first or repeat meeting */
-    const isNew = !(id in S.helpers), rare = !HELPER[id].legacy && !S.rare[id] && Math.random() < RARE_ODDS[isNew ? 0 : 1]; if (rare) { S.rare[id] = 1; S.look[id] = 1; }
+    const isNew = !(id in S.helpers), rare = !S.rare[id] && Math.random() < RARE_ODDS[isNew ? 0 : 1]; if (rare) { S.rare[id] = 1; S.look[id] = 1; }
     if (isNew) { S.helpers[id] = 0; see(id); if (S.team.length < 3) S.team.push(id); }
-    let extra = null; if (!isNew && !HELPER[id].legacy && grown(id) === 2) { extra = FAMILY(id).find(c => !S.dex[c.id])?.id || null; if (extra) see(extra); }
+    let extra = null; if (!isNew && grown(id) === 2) { extra = FAMILY(id).find(c => !S.dex[c.id])?.id || null; if (extra) see(extra); }
     emit('hatch', { id, isNew, rare, extra, how }); if (!isNew) befriend(id, 25); return isNew;
   }
   function hatch(i) {
     S.board[i] = null; const regions = [...new Set(S.open.map(v => STAGES[VENUE[v]].region))], here = region();
-    const rarePool = regions.length > 1 && Math.random() < .08, pool = r => HELPERS.filter(h => h.legacy ? h.region === r : REGION[r].eggs.includes(h.id));
+    const rarePool = regions.length > 1 && Math.random() < .08, pool = r => HELPERS.filter(h => REGION[r].eggs.includes(h.id));
     const near = rarePool ? WORLD.rareEggs.map(id => HELPER[id]) : pool(Math.random() < .75 ? here : pick(regions)), fresh = near.filter(h => !(h.id in S.helpers));
     const h = fresh.length && (!S.hatched || Math.random() < .7) ? pick(fresh) : pick(near); S.hatched++; meet(h.id, 'egg'); done();
   }
@@ -139,15 +139,32 @@ const G = (() => {
     emit('select', { i });
   }
   function skipCook(i) { const w = S.board[i]; if (!w?.cook || now() >= w.end) return; if (S.tickets < 1) return emit('toast', { text: 'No quick-cook tickets left' }); S.tickets--; w.end = now(); done(); }
+  /* A part, or a smaller basket, can go straight into a bigger one of its kind. The sums match merging pairs by hand. */
+  const units = g => Math.pow(2, g.l - 1) + (g.x || 0), nextUnits = g => Math.pow(2, g.l - 1);
+  const feeds = (part, g) => part && g && part.t === 'g' && g.t === 'g' && part.c === g.c && part.l < g.l && g.l < GEN_MAX;
+  function grow(g, n) { const o = { ...g, x: (g.x || 0) + n }; while (o.l < GEN_MAX && o.x >= nextUnits(o)) { o.x -= nextUnits(o); o.l++; } if (o.l >= GEN_MAX || !o.x) delete o.x; return o; }
+  function partPlan() { /* loose parts on the board, shelf and in parcels, and the basket each would join */
+    const spots = [...S.board.map((it, i) => ({ it, i, on: 'board' })), ...S.storage.map((it, i) => ({ it, i, on: 'storage' })), ...S.parcels.map((it, i) => ({ it, i, on: 'parcels' }))].filter(x => x.it && x.it.t === 'g'), plan = [];
+    [...new Set(spots.map(x => x.it.c))].forEach(c => { const mine = spots.filter(x => x.it.c === c).sort((a, b) => (b.it.l >= GEN_MIN) - (a.it.l >= GEN_MIN) || (b.it.l < GEN_MAX) - (a.it.l < GEN_MAX) || (b.on === 'board') - (a.on === 'board') || b.it.l - a.it.l), home = mine[0], parts = mine.slice(1).filter(x => x.it.l < GEN_MIN); if (parts.length && home.it.l < GEN_MAX) plan.push({ home, parts }); });
+    return plan;
+  }
+  const looseParts = () => partPlan().reduce((a, p) => a + p.parts.length, 0);
+  function useParts() {
+    const plan = partPlan(); if (!plan.length) return false; const gone = new Set(), ups = []; let n = 0;
+    plan.forEach(({ home, parts }) => { const was = home.it.l, g = grow(home.it, parts.reduce((a, p) => a + units(p.it), 0)); S[home.on][home.i] = g; parts.forEach(p => gone.add(p.it)); n += parts.length; if (g.l > was) ups.push({ c: g.c, l: g.l, at: home.on === 'board' ? home.i : -1 }); });
+    S.board = S.board.map(x => gone.has(x) ? null : x); S.storage = S.storage.filter(x => !gone.has(x)); S.parcels = S.parcels.filter(x => !gone.has(x));
+    S.stats.merges += n; goal('merge', n); emit('parts', { n, ups }); done(); return true;
+  }
   function drop(a, b) {
     const x = S.board[a], y = S.board[b]; if (a === b || !x) return false;
     if (!y) { S.board[b] = x; S.board[a] = null; done(); return 'move'; }
     if (same(x, y)) {
-      S.board[a] = null; const n = { ...y, l: y.l + 1 }; put(n, b); S.stats.merges++; goal('merge');
+      S.board[a] = null; const n = x.t === 'g' ? grow(y, units(x)) : { ...y, l: y.l + 1 }; put(n, b); S.stats.merges++; goal('merge');
       if (S.day > 1 && n.t === 'f' && !CHAINS[n.c].use && Math.random() < .03) { const to = nearestFree(b); if (to >= 0) { put(F('egg', 1), to); emit('spawn', { from: b, to }); } }
       if (Math.random() < .035 && n.t === 'f' && !CHAINS[n.c].use) { const to = nearestFree(b); if (to >= 0) { put(F('en', 1), to); emit('spawn', { from: b, to }); } }
       emit('merge', { at: b, l: n.l }); tut('merge'); done(); return 'merge';
     }
+    if (feeds(x, y) || feeds(y, x)) { const [big, small] = feeds(x, y) ? [y, x] : [x, y], n = grow(big, units(small)); S.board[a] = null; put(n, b); S.stats.merges++; goal('merge'); emit('merge', { at: b, l: n.l }); emit('toast', { text: n.l > big.l ? `${GENS[n.c].name} is now level ${n.l}` : `${GENS[n.c].name}: ${n.x} of ${nextUnits(n)} parts to level ${n.l + 1}` }); done(); return 'merge'; }
     if (y.t === 'w' && fits(y, x)) { S.board[a] = null; addToWare(b, x); emit('plop', { at: b }); done(); return 'cook'; }
     S.board[a] = y; S.board[b] = x; done(); return 'swap';
   }
@@ -175,7 +192,7 @@ const G = (() => {
   function sell(i) { if (!canSell(i)) return; const n = sellPrice(S.board[i]); sold = { i, n, it: S.board[i] }; S.board[i] = null; S.coins += n; emit('gain', { at: i, kind: 'coins', n }); done(); }
   function store(i) { const it = S.board[i]; if (!it) return; if (it.t === 'w') return emit('toast', { text: 'Cookware stays on the board' }); if (S.storage.length >= S.slots) return emit('toast', { text: 'The pantry shelf is full' }); S.storage.push(it); S.board[i] = null; done(); }
   function unstore(k) { const to = nearestFree(CELLS - 4); if (to < 0) return emit('toast', { text: 'Clear a square first' }); S.board[to] = S.storage.splice(k, 1)[0]; done(); }
-  function mergeStored(a, b) { if (!same(S.storage[a], S.storage[b])) return; S.storage[b] = { ...S.storage[b], l: S.storage[b].l + 1 }; discover(S.storage[b]); S.storage.splice(a, 1); S.stats.merges++; goal('merge'); done(); }
+  function mergeStored(a, b) { if (!same(S.storage[a], S.storage[b])) return; S.storage[b] = S.storage[b].t === 'g' ? grow(S.storage[b], units(S.storage[a])) : { ...S.storage[b], l: S.storage[b].l + 1 }; discover(S.storage[b]); S.storage.splice(a, 1); S.stats.merges++; goal('merge'); done(); }
 
   /* ---- customers ---- */
   function wantItem(easy) {
@@ -229,7 +246,8 @@ const G = (() => {
   }
 
   /* ---- rewards ---- */
-  function partKind() { const o = Object.keys(GENS).filter(genOpen); return pick(o); }
+  function partKind() { /* skip baskets that cannot grow any more */
+    const o = Object.keys(GENS).filter(genOpen), all = [...S.board, ...S.storage, ...S.parcels], can = o.filter(k => !all.some(x => x && x.t === 'g' && x.c === k && x.l >= GEN_MAX)); return pick(can.length ? can : o); }
   function reward(r, quiet) {
     for (const k in r) {
       const n = r[k];
@@ -333,7 +351,19 @@ const G = (() => {
     o.venues = {}; (o.doneStages || []).forEach(i => o.venues[at(i)] = { renos: all, done: 1 }); const here = at(o.stage); o.open = [...new Set([...Object.keys(o.venues), here])]; if (o.open.length > 1) { const next = STAGES.find(v => !o.open.includes(v.id)); if (next) o.open.push(next.id); }
     o.stage = VENUE[here]; o.v = 2; o.gens = []; o.moved = 1; return o;
   }
-  function upgrade(o) { o = toRoad(o); if (o.board.length === 72) { const b = Array(CELLS).fill(null); o.board.forEach((x, i) => b[Math.floor(i / 8) * COLS + i % 8] = x); o.board = b; } o = Object.assign(fresh(), o); o.slots = Math.max(o.slots, TUNE.storageStart); if (o.day > 5 && ![...o.board, ...o.storage, ...o.parcels].some(x => x && x.t === 'g' && x.c === 'bramble')) o.parcels.unshift(GN('bramble', GEN_MIN)); return o; }
+  /* Trade retired snacklings for animated ones, keeping friendship, kitchen places and visits */
+  function trade(o) {
+    const gone = Object.keys(o.helpers).filter(id => RETIRED[id]); if (!gone.length) return o; const to = {}; o.retired = { ...o.retired }; o.swapped = [...(o.swapped || [])];
+    gone.forEach(id => {
+      const r = RETIRED[id], p = o.helpers[id], free = l => l.map(x => HELPER[x]).filter(h => h && h.rarity !== 'Starter' && !(h.id in o.helpers)), near = free(REGION[r.region].eggs), h = near.find(x => x.perk === r.perk) || near[0] || free(WORLD.regions.flatMap(x => x.eggs))[0];
+      o.retired[id] = p; delete o.helpers[id]; if (!h) return; to[id] = h.id; o.helpers[h.id] = p; o.dex[h.id] = 1;
+      let now = h.id; for (let k = 0; k < (p >= GROW[2] ? 2 : p >= GROW[1] ? 1 : 0); k++) { const next = CREATURES[now].next; if (next.length > 1) { o.choose.push(h.id); break; } if (next.length) { now = next[0]; o.forms[h.id] = now; o.dex[now] = 1; } }
+      o.swapped.push([id, h.id]);
+    });
+    o.team = o.team.map(id => to[id] || id).filter((id, i, a) => id in o.helpers && a.indexOf(id) === i); o.orders.forEach(q => { const id = q.who.slice(2); if (q.who.startsWith('h:') && RETIRED[id]) q.who = to[id] ? 'h:' + to[id] : 'posy_thimble'; }); return o;
+  }
+  const greeted = () => { S.swapped = []; done(); };
+  function upgrade(o) { o = toRoad(o); if (o.board.length === 72) { const b = Array(CELLS).fill(null); o.board.forEach((x, i) => b[Math.floor(i / 8) * COLS + i % 8] = x); o.board = b; } o = Object.assign(fresh(), o); o.slots = Math.max(o.slots, TUNE.storageStart); if (o.day > 5 && ![...o.board, ...o.storage, ...o.parcels].some(x => x && x.t === 'g' && x.c === 'bramble')) o.parcels.unshift(GN('bramble', GEN_MIN)); return trade(o); }
   /* Short codes for moving a game between devices: compressed, and safe inside a link */
   const squeeze = async (bytes, how) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(how)).arrayBuffer());
   async function packShort() { try { const b = await squeeze(new TextEncoder().encode(JSON.stringify(S)), new CompressionStream('deflate-raw')); let t = ''; b.forEach(x => t += String.fromCharCode(x)); return 'LS1.' + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return pack(); } }
@@ -354,6 +384,6 @@ const G = (() => {
     tick(); write();
   }
   const reset = () => { try { localStorage.removeItem(SAVE_KEY + '-backup'); } catch (e) {} sold = null; begin(); write(); done(); };
-  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
-    readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, finished, goalMenu, venueDone, canTravel, travel, form, perkOf, choose, partner, swapLook, region, menu, syncGens, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
+  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, looseParts, useParts, nextUnits, feeds, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
+    readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, finished, goalMenu, venueDone, canTravel, travel, greeted, form, perkOf, choose, partner, swapLook, region, menu, syncGens, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
 })();
