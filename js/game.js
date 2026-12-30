@@ -39,7 +39,13 @@ const G = (() => {
   }
   function put(it, i) { S.board[i] = it; discover(it); }
   function give(it) { const f = freeCells(); if (f.length > 2) { const i = pick(f); put(it, i); emit('spawn', { to: i }); } else S.parcels.push(it); }
-  function openParcel() { const f = nearestFree(CELLS - 1); if (f < 0 || !S.parcels.length) return emit('toast', { text: 'Clear a square first' }); put(S.parcels.shift(), f); emit('spawn', { to: f }); done(); }
+  /* One tap unpacks everything that fits and leaves room to work. A crowded board takes one parcel at a time. */
+  const ROOM = 10;
+  function openParcel() {
+    if (!S.parcels.length) return; if (nearestFree(CELLS - 1) < 0) return emit('toast', { text: 'Clear a square first' }); let n = 0;
+    do { const f = nearestFree(CELLS - 1); put(S.parcels.shift(), f); emit('spawn', { to: f }); n++; } while (S.parcels.length && freeCells().length > ROOM);
+    if (S.parcels.length && n > 1) emit('toast', { text: `${S.parcels.length} more can wait in your parcels` }); done();
+  }
 
   /* ---- snacklings ---- */
   const grown = id => { const p = S.helpers[id]; return p >= GROW[2] ? 2 : p >= GROW[1] ? 1 : 0; };
@@ -114,6 +120,9 @@ const G = (() => {
     if (it.c === 'en') S.energy += amt; else S.coins += amt;
     emit('gain', { at: i, kind: it.c === 'en' ? 'energy' : 'coins', n: amt }); done();
   }
+  /* Every energy and coin piece on the board at once */
+  const boosters = () => S.board.map((x, i) => x && x.t === 'f' && (x.c === 'en' || x.c === 'co') ? i : -1).filter(i => i >= 0);
+  function collectAll() { const l = boosters(); if (!l.length) return false; const got = {}; l.forEach(i => { const it = S.board[i], k = it.c === 'en' ? 'energy' : 'coins', n = CHAINS[it.c].use[it.l - 1]; S.board[i] = null; S[k] += n; got[k] = (got[k] || 0) + n; emit('gain', { at: i, kind: k, n }); }); emit('reward', { r: got }); done(); return true; }
   function tapChest(i) {
     const b = S.board[i], to = nearestFree(i); if (to < 0) return emit('toast', { text: 'Clear a square first' });
     const r = Math.random(), need = S.orders.flatMap(o => o.wants).filter(w => !w.dish && w.l <= 5);
@@ -168,14 +177,26 @@ const G = (() => {
     if (y.t === 'w' && fits(y, x)) { S.board[a] = null; addToWare(b, x); emit('plop', { at: b }); done(); return 'cook'; }
     S.board[a] = y; S.board[b] = x; done(); return 'swap';
   }
-  const sellPrice = it => it.t === 'f' ? (CHAINS[it.c].use ? 0 : Math.max(1, Math.floor(itemValue(it.l) / 2))) : it.t === 'd' ? Math.round(recipeValue(RECIPES[it.c]) * 2) : it.t === 'g' ? it.l * 10 : 0;
+  const full = it => it.t === 'f' && it.l === CHAINS[it.c].items.length; /* fully grown food sells for its whole value */
+  const sellPrice = it => it.t === 'f' ? (CHAINS[it.c].use ? 0 : Math.max(1, Math.floor(itemValue(it.l) / (full(it) ? 1 : 2)))) : it.t === 'd' ? Math.round(recipeValue(RECIPES[it.c]) * 2) : it.t === 'g' ? it.l * 10 : 0;
   function canSell(i) {
     const it = S.board[i]; if (!it || it.t === 'w' || it.t === 'b') return false;
     if (it.t === 'g') return S.board.concat(S.storage).filter(x => x && x.t === 'g' && x.c === it.c && x.l >= it.l).length > 1 && it.l < 7;
     return sellPrice(it) > 0;
   }
-  let sold = null;
-  function undoSell() { if (!sold || S.coins < sold.n) return; const to = S.board[sold.i] ? nearestFree(sold.i) : sold.i; if (to < 0) return emit('toast', { text: 'Clear a square first' }); S.coins -= sold.n; S.board[to] = sold.it; sold = null; emit('spawn', { to }); done(); }
+  let sold = null; /* the last sale, one piece or many, kept for Undo */
+  function undoSell() {
+    if (!sold || S.coins < sold.n) return; if (freeCells().length < sold.list.length) return emit('toast', { text: `You need ${sold.list.length} free squares to undo that` });
+    S.coins -= sold.n; sold.list.forEach(({ i, it }) => { const to = S.board[i] ? nearestFree(i) : i; S.board[to] = it; emit('spawn', { to }); }); sold = null; done();
+  }
+  /* Fully grown food nobody is waiting for. Keeps one of anything this restaurant cooks with, and all wild berries. */
+  function spares() {
+    const keep = new Map(), k = (c, l) => c + '_' + l; openRecipes().forEach(r => r.needs.forEach(([c, l]) => keep.set(k(c, l), 1)));
+    const now = new Map(); wantedNow().forEach(([c, l]) => now.set(k(c, l), (now.get(k(c, l)) || 0) + 1)); now.forEach((n, x) => keep.set(x, Math.max(n, keep.get(x) || 0)));
+    return S.board.map((it, i) => { if (!it || !full(it) || CHAINS[it.c].use || it.c === 'wild') return -1; const x = k(it.c, it.l), n = keep.get(x) || 0; if (n) { keep.set(x, n - 1); return -1; } return i; }).filter(i => i >= 0);
+  }
+  const spareCoins = () => spares().reduce((a, i) => a + sellPrice(S.board[i]), 0);
+  function sellSpares() { const l = spares(); if (!l.length) return false; const n = spareCoins(); sold = { n, list: l.map(i => ({ i, it: S.board[i] })) }; l.forEach(i => S.board[i] = null); S.coins += n; emit('spares', { cells: l, n }); done(); return true; }
   /* Put a recipe's ingredients into its cookware straight from the board */
   /* The rest of a recipe already started in this cookware. Dishes customers want come first, then ones we can finish now. */
   function rest(i) {
@@ -189,7 +210,7 @@ const G = (() => {
   function fill(i) { const p = rest(i); if (!p || p.missing.length || !p.used.length) return false; const moved = p.used.map(k => ({ from: k, c: S.board[k].c, l: S.board[k].l })); emit('fill', { to: i, moved }); p.used.forEach(k => { const it = S.board[k]; S.board[k] = null; addToWare(i, it); }); done(); return true; }
   function plan(id) { const r = RECIPES[id], w = S.board.findIndex(x => x && x.t === 'w' && x.c === r.ware && !x.cook); if (w < 0) return null; const used = []; const ok = r.needs.every(([c, l]) => { const i = S.board.findIndex((x, k) => x && x.t === 'f' && x.c === c && x.l === l && !used.includes(k)); used.push(i); return i >= 0; }); return ok && recipeOpen(r) ? { w, used } : null; }
   function cookNow(id) { const p = plan(id); if (!p) return false; while (S.board[p.w].in.length) { if (nearestFree(p.w) < 0) { emit('toast', { text: 'Clear a square first' }); return false; } tapWare(p.w); } p.used.forEach(i => drop(i, p.w)); return true; }
-  function sell(i) { if (!canSell(i)) return; const n = sellPrice(S.board[i]); sold = { i, n, it: S.board[i] }; S.board[i] = null; S.coins += n; emit('gain', { at: i, kind: 'coins', n }); done(); }
+  function sell(i) { if (!canSell(i)) return; const n = sellPrice(S.board[i]); sold = { n, list: [{ i, it: S.board[i] }] }; S.board[i] = null; S.coins += n; emit('gain', { at: i, kind: 'coins', n }); done(); }
   function store(i) { const it = S.board[i]; if (!it) return; if (it.t === 'w') return emit('toast', { text: 'Cookware stays on the board' }); if (S.storage.length >= S.slots) return emit('toast', { text: 'The pantry shelf is full' }); S.storage.push(it); S.board[i] = null; done(); }
   function unstore(k) { const to = nearestFree(CELLS - 4); if (to < 0) return emit('toast', { text: 'Clear a square first' }); S.board[to] = S.storage.splice(k, 1)[0]; done(); }
   function mergeStored(a, b) { if (!same(S.storage[a], S.storage[b])) return; S.storage[b] = S.storage[b].t === 'g' ? grow(S.storage[b], units(S.storage[a])) : { ...S.storage[b], l: S.storage[b].l + 1 }; discover(S.storage[b]); S.storage.splice(a, 1); S.stats.merges++; goal('merge'); done(); }
@@ -223,6 +244,12 @@ const G = (() => {
   }
   const match = (w, it) => it && (w.dish ? it.t === 'd' && it.c === w.dish : it.t === 'f' && it.c === w.c && it.l === w.l);
   function readiness(o) { const used = new Set(); return o.wants.map(w => { const i = S.board.findIndex((it, k) => !used.has(k) && match(w, it)); if (i >= 0) used.add(i); return i; }); }
+  /* Would serving this order take the last ingredient of a dish that is ready to cook for someone else? Returns that order. Only looks at the first three, the ones on screen. */
+  function robs(o) {
+    const take = new Set(readiness(o)), made = d => S.board.some(x => x && (x.t === 'd' && x.c === d || x.t === 'w' && x.cook === d));
+    const can = (r, gone) => S.board.some(w => { if (!w || w.t !== 'w' || w.c !== r.ware) return false; const need = r.needs.map(x => x.join()); if (!w.cook && has(r.needs, w.in)) w.in.forEach(x => need.splice(need.indexOf(x.join()), 1)); const used = new Set(gone); return need.every(x => { const i = S.board.findIndex((it, k) => it && it.t === 'f' && it.c + ',' + it.l === x && !used.has(k)); used.add(i); return i >= 0; }); });
+    return S.orders.slice(0, 3).find(q => q !== o && q.wants.some(w => w.dish && !made(w.dish) && can(RECIPES[w.dish], []) && !can(RECIPES[w.dish], take))) || null;
+  }
   function serve(id) {
     const k = S.orders.findIndex(o => o.id === id), o = S.orders[k]; if (!o) return; const r = readiness(o); if (r.includes(-1)) return emit('missing', { o });
     r.forEach(i => S.board[i] = null); o.wants.forEach(w => { if (w.dish) S.served[w.dish] = (S.served[w.dish] || 0) + 1; });
@@ -235,7 +262,7 @@ const G = (() => {
   }
   function dayGift() {
     const d = S.day, g = { energy: 25, egg: 2, coins: 40 + d * 4, part: 1 };
-    if (d % 2 === 0) g.tickets = 1; if (d % 3 === 0) g.pack = 1; if (d % 5 === 0) { g.gems = 10; g.chest = 1; } if (d % 7 === 0) g.part = 2;
+    if (d % 2 === 0) { if (S.tickets < 20) g.tickets = 1; else g.coins += 30 + finished() * 10; } if (d % 3 === 0) g.pack = 1; if (d % 5 === 0) { g.gems = 10; g.chest = 1; } if (d % 7 === 0) g.part = 2;
     return g;
   }
   function endDay() {
@@ -323,12 +350,16 @@ const G = (() => {
   }
   function shopState() { if (S.shop.day !== dayKey()) S.shop = { day: dayKey(), buys: 0, gift: false }; return S.shop; }
   const energyPrice = () => 20 * Math.pow(2, Math.min(3, shopState().buys));
+  const purse = () => Math.round(repairCost(finished(), 3) / 20) * 10; /* about half a repair at any point in the game */
   function buy(what) {
     const sh = shopState(), pay = n => S.gems >= n ? (S.gems -= n, true) : (emit('toast', { text: 'Not enough gems yet' }), false);
     if (what === 'gift') { if (sh.gift) return; sh.gift = true; reward({ energy: 30, gems: 5, tickets: 1 }); }
     if (what === 'energy') { if (!pay(energyPrice())) return; sh.buys++; reward({ energy: 100 }); }
     if (what === 'tickets' && pay(15)) reward({ tickets: 3 });
     if (what === 'chest' && pay(25)) reward({ chest: 1 });
+    if (what === 'pack' && pay(40)) reward({ pack: 1 });
+    if (what === 'nest' && pay(60)) { S.parcels.push(F('egg', 4)); emit('toast', { text: 'A stirring egg is in your parcels' }); }
+    if (what === 'purse' && pay(40)) reward({ coins: purse() });
     if (what === 'slot') { if (S.slots >= TUNE.storageMax) return; if (pay(20)) S.slots++; }
     if (what === 'part') { if (S.coins < 300) return emit('toast', { text: 'Not enough coins yet' }); S.coins -= 300; reward({ part: 1 }); }
     done();
@@ -384,6 +415,6 @@ const G = (() => {
     tick(); write();
   }
   const reset = () => { try { localStorage.removeItem(SAVE_KEY + '-backup'); } catch (e) {} sold = null; begin(); write(); done(); };
-  return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, looseParts, useParts, nextUnits, feeds, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
+  return { spares, spareCoins, sellSpares, boosters, collectAll, robs, purse, grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, looseParts, useParts, nextUnits, feeds, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
     readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, finished, goalMenu, venueDone, canTravel, travel, greeted, form, perkOf, choose, partner, swapLook, region, menu, syncGens, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
 })();

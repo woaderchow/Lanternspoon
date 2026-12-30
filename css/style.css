@@ -158,3 +158,21 @@ textarea{width:100%;height:80px;font:16px Nunito;border-radius:12px;border:2.5px
 @media(hover:hover) and (pointer:fine){.cell:hover{background:#ffeeb0}.btn:not([disabled]):hover,.chip:hover,#nav button:hover,.tile:is(button):hover{filter:none;outline:2.5px solid var(--gold);outline-offset:1px}#board{cursor:grab}}
 @media(max-width:350px){#hud{gap:3px;padding-inline:4px}.res{font-size:13px;gap:1px;border-width:2px}.res .ic{width:18px;height:18px}.day{padding-inline:5px;font-size:13px}.day small{font-size:10px}.gear{width:34px;height:34px}#nav button{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* Room to tap: chips and wanted items reach a little past their edges */
+.chip,.want{position:relative}.chip::before{content:"";position:absolute;inset:-7px -3px}.cust .want::before{content:"";position:absolute;inset:-4px -2px}
+.pay.hold{width:100%;background:var(--sea2);color:#fff;font-size:13px}.closed .btn+.btn{margin-left:8px}
+.chip .ic{flex:none}#events.busy .chip{flex:0 0 auto}
+@media(max-width:699px){#events.busy .wd{display:none}#events.busy .chip:not(.go):not(.hot):not(.fresh){padding:0 8px}.closed .btn+.btn{margin:6px 0 0}.closed{display:grid}}
+.row.far{content-visibility:auto;contain-intrinsic-size:auto 112px}.lazy{content-visibility:auto;contain-intrinsic-size:auto 160px}
+#back .scene{animation:dawn .5s ease-out}@keyframes dawn{from{opacity:0}}
+/* Short phones: spend less on the frame and more on the board */
+@media(max-width:420px){#nav button{font-size:11px}#nav{gap:1px;padding-inline:2px}}
+@media(max-width:699px) and (max-height:600px){#hud{padding:3px 6px}.res,.gear{height:34px}.gear{width:34px}#customers{min-height:0;padding:4px 8px}.cust{height:86px;grid-template-columns:74px auto}.face .pic{width:74px;height:81px}.face.pal .pic{width:66px;height:72px}.want{width:36px;height:36px}.pay{height:22px}#events{padding:4px 8px 2px}.chip{height:28px}#info{height:56px;min-height:0;margin:3px 6px 2px}.mini{height:42px}#nav button{height:43px}#nav .nv{width:29px;height:29px}#nav{padding-bottom:2px}}
+#events.busy .wd{display:none}.pay.hold{position:relative}.pay.hold::before{content:"";position:absolute;inset:-6px -4px}
+/* Messages stay off the board, where fingers are working */
+@media(max-width:699px){#toasts{top:calc(env(safe-area-inset-top) + 5px)}.toast{padding:5px 13px}}
+@media(min-width:700px) and (orientation:landscape){#toasts{right:auto;width:calc(100vw - var(--bwt,58vw));padding-left:env(safe-area-inset-left)}#modal:not([hidden])~#toasts{width:100%}}
+@media(min-width:700px) and (orientation:landscape) and (min-height:561px){#events{flex-wrap:wrap}#events .chip{flex:1 0 auto}}
+@media(max-width:699px) and (max-height:480px){#customers{padding:2px 6px}.cust{height:78px}.face .pic{height:74px}.want{width:30px;height:30px}#info{height:50px}#nav button{height:39px}#nav .nv{width:25px;height:25px}#events{padding:2px 8px 1px}}
+#events:not(.busy) .sh{display:none}
