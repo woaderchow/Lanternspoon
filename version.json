@@ -1,9 +1,10 @@
 {
- "build": 10,
+ "build": 11,
  "news": [
-  "Customers take their orders by themselves",
-  "Add rest button sends a recipe's other ingredients to the pot",
-  "Tap an ingredient in a recipe to see where it comes from",
-  "The game tells you when an update is ready"
+  "A world map with 10 regions and 30 restaurants",
+  "300 new snacklings to hatch and grow, some with rare coats",
+  "A first partner to choose",
+  "254 new dishes and 180 new cards",
+  "Your progress carries over"
  ]
 }

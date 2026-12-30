@@ -17,3 +17,13 @@ Fonts: Grandstander and Nunito, both under the SIL Open Font License.
 ## Releasing an update
 
 Raise the number after `?v=` in `index.html` and `build` in `version.json` to the same new value, and list the changes in `news`. Open games then offer a refresh.
+
+## The Bell Road
+
+- `js/world.js`: regions, restaurants, recipes, creatures, travellers, tools and cards, generated from the supplied databases with their ids unchanged
+- `js/road.js`: joins that data to the game's own tables
+- `world/`: supplied pictures at full size. WebP files are lossless. The large cards and scenery paintings are high-quality JPEG with full colour detail
+- `motion/`: idle animation strips, lossless
+- `thumbs/`: small copies of cards and scenery for album pages
+
+Saves from before the Bell Road are converted once. The untouched original stays in browser storage under `lanternspoon-save-1-before-road`.

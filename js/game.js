@@ -9,18 +9,20 @@ const G = (() => {
   const weighted = o => { let t = rnd(Object.values(o).reduce((a, b) => a + b, 0)); for (const k in o) if ((t -= o[k]) < 0) return k; };
 
   function fresh() {
-    return { v: 1, board: Array(CELLS).fill(null), energy: TUNE.energyMax, energyAt: now(), coins: TUNE.startCoins, gems: TUNE.startGems, tickets: 3, thread: 6,
+    return { v: 2, board: Array(CELLS).fill(null), energy: TUNE.energyMax, energyAt: now(), coins: TUNE.startCoins, gems: TUNE.startGems, tickets: 3, thread: 6,
       day: 1, stage: 0, renos: [], served: {}, doneStages: [], orders: [], dayTotal: 0, dayServed: 0, dayDone: false, storage: [], slots: TUNE.storageStart, parcels: [],
-      found: {}, claimed: {}, cards: {}, setsDone: [], helpers: {}, team: [], hatched: 0, fever: null, feverRest: 0, tin: null, goals: null, ledger: { pts: 0, taken: 0, season: 1 },
+      found: {}, claimed: {}, cards: {}, setsDone: [], helpers: {}, team: [], hatched: 0, forms: {}, dex: {}, rare: {}, look: {}, choose: [], partner: 0, venues: {}, open: ['fern_1'], gens: [], crates: {}, tools: {}, met: {}, fever: null, feverRest: 0, tin: null, goals: null, ledger: { pts: 0, taken: 0, season: 1 },
       shop: { day: '', buys: 0, gift: false }, sound: true, tut: 0, stats: { merges: 0, served: 0 }, nextId: 1 };
   }
   const stage = () => STAGES[S.stage];
-  const genOpen = k => { const g = GENS[k]; return g.stage != null ? g.stage === S.stage && (S.stage > 0 || S.day >= 3) : S.day >= g.day; };
+  const region = () => stage().region, finished = () => Object.values(S.venues).filter(v => v.done).length;
+  const genOpen = k => { const g = GENS[k]; return g.region ? g.region === region() && S.gens.includes(k) : g.venue ? g.venue === stage().id && (S.stage > 0 || S.day >= 3) : S.day >= g.day; };
+  const menu = () => stage().recipes.map(r => RECIPES[r[0]]);
   const chainOpen = c => Object.keys(GENS).some(k => genOpen(k) && GENS[k].out[c]);
   const wareOpen = w => S.day >= WARES[w].day;
   /* New recipes appear as the restaurant is repaired */
-  const recipeOpen = r => r.stage === S.stage && r.order < 2 + S.renos.length && wareOpen(r.ware) && r.needs.every(([c]) => chainOpen(c));
-  const openRecipes = () => Object.values(RECIPES).filter(recipeOpen);
+  const recipeOpen = r => r.stage === S.stage && r.order < 2 + Math.ceil(S.renos.length * (stage().recipes.length - 2) / 8) && wareOpen(r.ware) && r.needs.every(([c]) => chainOpen(c));
+  const openRecipes = () => menu().filter(recipeOpen);
 
   /* ---- items ---- food {t:'f',c,l} generator {t:'g',c,l} cookware {t:'w',c,in,cook,end} dish {t:'d',c} chest {t:'b',n} */
   const F = (c, l) => ({ t: 'f', c, l }), GN = (c, l) => ({ t: 'g', c, l });
@@ -41,15 +43,34 @@ const G = (() => {
 
   /* ---- snacklings ---- */
   const grown = id => { const p = S.helpers[id]; return p >= GROW[2] ? 2 : p >= GROW[1] ? 1 : 0; };
-  const perk = k => S.team.reduce((a, id) => a + (HELPER[id].perk === k ? PERKS[k].by[grown(id)] : 0), 0);
+  const form = id => S.forms[id] || id;
+  const perkOf = (id, t = grown(id)) => Math.round(PERKS[HELPER[id].perk].by[t] * (PERK_BOOST[HELPER[id].rarity] || 1));
+  const perk = k => S.team.reduce((a, id) => a + (HELPER[id].perk === k ? perkOf(id) : 0), 0);
   const chance = k => Math.random() * 100 < perk(k);
   const maxEnergy = () => TUNE.energyMax + perk('cap');
-  function befriend(id, n) { const was = grown(id); S.helpers[id] += n; if (grown(id) > was) emit('grew', { id, st: grown(id) }); }
-  function hatch(i) {
-    S.board[i] = null; const near = HELPERS.filter(h => h.home <= S.stage), fresh = near.filter(h => !(h.id in S.helpers));
-    const h = fresh.length && (!S.hatched || Math.random() < .7) ? pick(fresh) : pick(near), isNew = !(h.id in S.helpers); S.hatched++;
-    if (isNew) { S.helpers[h.id] = 0; if (S.team.length < 3) S.team.push(h.id); } emit('hatch', { id: h.id, isNew }); if (!isNew) befriend(h.id, 25); done();
+  const see = id => { if (CREATURES[id]) S.dex[id] = 1; };
+  function change(id, to) { S.forms[id] = to; see(to); }
+  /* Growing up. Bell Road families change species, and a forked family asks which way to go. */
+  function befriend(id, n) {
+    const was = grown(id); S.helpers[id] += n; const st = grown(id); if (st <= was) return;
+    for (let k = was; k < st; k++) { const next = CREATURES[form(id)]?.next || []; if (S.choose.includes(id)) break; if (next.length === 1) change(id, next[0]); else if (next.length > 1) S.choose.push(id); }
+    if (S.choose.includes(id)) emit('choose', { id }); else emit('grew', { id, st });
   }
+  function choose(id, to) { if (!S.choose.includes(id) || !CREATURES[form(id)].next.includes(to)) return false; S.choose = S.choose.filter(x => x !== id); change(id, to); const more = CREATURES[to].next; if (grown(id) === 2 && CREATURES[to].age === 2 && more.length === 1) change(id, more[0]); emit('grew', { id, st: grown(id) }); done(); return true; }
+  function meet(id, how) { /* first or repeat meeting */
+    const isNew = !(id in S.helpers), rare = !HELPER[id].legacy && !S.rare[id] && Math.random() < RARE_ODDS[isNew ? 0 : 1]; if (rare) { S.rare[id] = 1; S.look[id] = 1; }
+    if (isNew) { S.helpers[id] = 0; see(id); if (S.team.length < 3) S.team.push(id); }
+    let extra = null; if (!isNew && !HELPER[id].legacy && grown(id) === 2) { extra = FAMILY(id).find(c => !S.dex[c.id])?.id || null; if (extra) see(extra); }
+    emit('hatch', { id, isNew, rare, extra, how }); if (!isNew) befriend(id, 25); return isNew;
+  }
+  function hatch(i) {
+    S.board[i] = null; const regions = [...new Set(S.open.map(v => STAGES[VENUE[v]].region))], here = region();
+    const rarePool = regions.length > 1 && Math.random() < .08, pool = r => HELPERS.filter(h => h.legacy ? h.region === r : REGION[r].eggs.includes(h.id));
+    const near = rarePool ? WORLD.rareEggs.map(id => HELPER[id]) : pool(Math.random() < .75 ? here : pick(regions)), fresh = near.filter(h => !(h.id in S.helpers));
+    const h = fresh.length && (!S.hatched || Math.random() < .7) ? pick(fresh) : pick(near); S.hatched++; meet(h.id, 'egg'); done();
+  }
+  function partner(id) { if (S.partner || HELPER[id]?.rarity !== 'Starter') return false; S.partner = 1; meet(id, 'partner'); done(); return true; }
+  const swapLook = id => { if (S.rare[id]) { S.look[id] = S.look[id] ? 0 : 1; done(); } };
   function toggleTeam(id) { if (!(id in S.helpers)) return; const k = S.team.indexOf(id); if (k >= 0) S.team.splice(k, 1); else if (S.team.length < 3) S.team.push(id); else return emit('toast', { text: 'Three snacklings fit in the kitchen. Rest one first' }); done(); }
   const berryCell = () => S.board.reduce((b, x, i) => x && x.t === 'f' && x.c === 'wild' && (b < 0 || x.l > S.board[b].l) ? i : b, -1);
   function feed(id) { const i = berryCell(); if (i < 0) return emit('toast', { text: 'No wild berries on the board' }); const n = itemValue(S.board[i].l) * 2; S.board[i] = null; emit('toast', { text: `${HELPER[id].name} loved that` }); befriend(id, n); done(); }
@@ -70,14 +91,23 @@ const G = (() => {
   const energyWait = () => S.energy >= maxEnergy() ? 0 : Math.max(0, S.energyAt + TUNE.energySecs * 1000 - now());
 
   /* ---- board actions ---- */
+  const wantedNow = () => S.orders.flatMap(o => o.wants).flatMap(w => w.dish ? RECIPES[w.dish].needs : [[w.c, w.l]]);
+  /* Region baskets hold many foods, so they favour whatever customers are still waiting for */
+  function chooseFood(k) {
+    const out = GENS[k].out; if (!GENS[k].region) return weighted(out); const have = new Map(), short = [];
+    S.board.forEach(x => { if (x && x.t === 'f') have.set(x.c + x.l, (have.get(x.c + x.l) || 0) + 1); });
+    wantedNow().forEach(([c, l]) => { if (!out[c]) return; const n = have.get(c + l) || 0; if (n) have.set(c + l, n - 1); else short.push(c); });
+    if (short.length && Math.random() < .9) return pick(short); const menuFood = [...new Set(openRecipes().flatMap(r => r.needs.map(n => n[0])).filter(c => out[c]))];
+    return menuFood.length ? pick(menuFood) : weighted(out);
+  }
   function tapGen(i) {
     const g = S.board[i];
     if (g.l < GEN_MIN) return emit('toast', { text: 'This is a part. Merge it with another to build it up' });
     if (S.energy < 1) return emit('noenergy');
     const to = nearestFree(i); if (to < 0) return emit('toast', { text: 'The board is full. Merge, sell or store something' });
-    if (!chance('free')) S.energy--; const c = weighted(GENS[g.c].out), r = Math.random(), up = g.l - GEN_MIN;
-    const l = (r < up * .05 ? 3 : r < up * .16 + .06 ? 2 : 1) + (chance('lucky') ? 1 : 0);
-    put(F(c, l), to); emit('spawn', { from: i, to }); tut('gen'); done();
+    if (!chance('free')) S.energy--; const c = chooseFood(g.c), r = Math.random(), up = g.l - GEN_MIN;
+    const l = (r < up * .05 ? 3 : r < up * .16 + .06 ? 2 : 1) + (chance('lucky') ? 1 : 0), top = CHAINS[c].items.length;
+    put(F(c, Math.min(l, top)), to); emit('spawn', { from: i, to }); tut('gen'); done();
   }
   function useItem(i) {
     const it = S.board[i], amt = CHAINS[it.c].use[it.l - 1]; if (it.c === 'egg') return it.l < 4 ? emit('toast', { text: 'Merge matching eggs until one starts stirring' }) : hatch(i); S.board[i] = null;
@@ -96,14 +126,14 @@ const G = (() => {
   function addToWare(i, it) {
     const w = S.board[i]; w.in.push([it.c, it.l]);
     const r = openRecipes().find(r => r.ware === w.c && r.needs.length === w.in.length && has(r.needs, w.in));
-    if (r) { const secs = r.secs / ((S.fever ? 1 + S.fever.tier * .5 : 1) * (1 + perk('cook') / 100)); w.cook = r.id; w.start = now(); w.end = now() + secs * 1000; w.rang = false; emit('cook', { at: i }); }
+    if (r) { const secs = r.secs * (r.tool && S.tools[r.tool] >= 3 ? .75 : 1) / ((S.fever ? 1 + S.fever.tier * .5 : 1) * (1 + perk('cook') / 100)); w.cook = r.id; w.start = now(); w.end = now() + secs * 1000; w.rang = false; emit('cook', { at: i }); }
   }
   function tapWare(i) {
     const w = S.board[i];
     if (w.cook) {
       if (now() < w.end) return emit('select', { i });
       const to = nearestFree(i); if (to < 0) return emit('toast', { text: 'Clear a square first' });
-      put({ t: 'd', c: w.cook }, to); Object.assign(w, { in: [], cook: null, end: 0 }); goal('cook'); emit('spawn', { from: i, to, big: true }); return done();
+      put({ t: 'd', c: w.cook }, to); const tl = RECIPES[w.cook].tool; if (tl) { S.tools[tl] = (S.tools[tl] || 0) + 1; if (S.tools[tl] === 3) emit('toast', { text: `${TOOL[tl].name} mastered. Its dishes cook faster now` }); } Object.assign(w, { in: [], cook: null, end: 0 }); goal('cook'); emit('spawn', { from: i, to, big: true }); return done();
     }
     if (w.in.length) { const to = nearestFree(i); if (to < 0) return; const [c, l] = w.in.pop(); put(F(c, l), to); emit('spawn', { from: i, to }); return done(); }
     emit('select', { i });
@@ -149,9 +179,10 @@ const G = (() => {
 
   /* ---- customers ---- */
   function wantItem(easy) {
-    const cs = FOOD.concat(Object.keys(CHAINS).filter(c => GENS[c])).filter(chainOpen), c = pick(cs), n = CHAINS[c].items.length;
-    const cap = Math.min(n, 3 + Math.floor(S.day / 6), GENS[c] ? 4 : 6), lo = S.day > 12 ? 3 : 2;
-    return { c, l: easy ? 2 : Math.min(cap, lo + rnd(Math.max(1, cap - lo + 1))) };
+    const base = [...FOOD, stage().legacy].filter(c => c && chainOpen(c)), local = [...new Set(openRecipes().flatMap(r => r.needs.map(n => n[0])).filter(c => CHAINS[c].region && chainOpen(c)))];
+    const c = pick(local.length && Math.random() < .5 ? local : base), n = CHAINS[c].items.length;
+    const cap = Math.min(n, 3 + Math.floor(S.day / 6), GENS[c] ? 4 : 6), lo = Math.min(cap, S.day > 12 ? 3 : 2);
+    return { c, l: easy ? Math.min(n, 2) : lo + rnd(cap - lo + 1) };
   }
   function startDay() {
     const n = S.day === 1 ? 3 : S.day < 4 ? 4 + rnd(2) : 5 + rnd(4) + (S.day % 7 === 0 ? 4 : 0);
@@ -167,7 +198,7 @@ const G = (() => {
         if (wants.length === 1 && !wants[0].dish && Math.random() < .4) { const w = wantItem(true); if (w.c !== wants[0].c) wants.push(w); }
       }
       const val = wants.reduce((a, w) => a + (w.dish ? recipeValue(RECIPES[w.dish]) : itemValue(w.l)), 0), r = Math.random();
-      const o = { id: S.nextId++, who: folk.pop(), wants, coins: Math.round((val * 4 + 12) * (1 + S.stage * .12)) };
+      const o = { id: S.nextId++, who: folk.pop(), wants, coins: Math.round((val * 4 + 12) * (1 + finished() * .13)) };
       if (S.day > 1) { if (r < .16) o.extra = { thread: 3 }; else if (r < .26) o.extra = { pack: 1 }; else if (r < .34) o.extra = { gems: 3 }; else if (r < .42) o.extra = { energy: 10 }; else if (r < .46) o.extra = { chest: 1 }; else if (r < .66) o.extra = { egg: 1 };
         const pals = Object.keys(S.helpers); if (pals.length && k === n - 1) { o.who = 'h:' + pick(pals); o.extra = { egg: 2 }; } }
       S.orders.push(o);
@@ -180,7 +211,8 @@ const G = (() => {
     r.forEach(i => S.board[i] = null); o.wants.forEach(w => { if (w.dish) S.served[w.dish] = (S.served[w.dish] || 0) + 1; });
     S.orders.splice(k, 1); o.coins = Math.round(o.coins * (1 + perk('coins') / 100)); S.coins += o.coins; if (chance('gems')) S.gems++; S.team.forEach(id => befriend(id, 1)); if (o.who.startsWith('h:') && o.who.slice(2) in S.helpers) befriend(o.who.slice(2), 5); S.thread += 1; S.dayServed++; S.stats.served++; S.ledger.pts++;
     goal('serve'); emit('served', { o, cells: r }); if (o.extra) reward(o.extra);
-    fever(o); tut('serve');
+    if (!o.who.startsWith('h:')) S.met[folkOf(o.who).id] = (S.met[folkOf(o.who).id] || 0) + 1;
+    fever(o); tut('serve'); checkVenue();
     if (!S.orders.length) { S.dayDone = true; goal('days'); }
     done();
   }
@@ -191,9 +223,9 @@ const G = (() => {
   }
   function endDay() {
     if (!S.dayDone) return; sold = null; try { localStorage.setItem(SAVE_KEY + '-backup', JSON.stringify(S)); } catch (e) {} reward(dayGift()); S.day++; const news = [];
-    Object.keys(GENS).forEach(k => { if (GENS[k].stage == null ? GENS[k].day === S.day : S.stage === 0 && k === 'moss' && S.day === 3) { S.parcels.unshift(GN(k, GEN_MIN)); news.push(GENS[k].name); } });
+    Object.keys(GENS).forEach(k => { if (GENS[k].day ? GENS[k].day === S.day : false) { S.parcels.unshift(GN(k, GEN_MIN)); news.push(GENS[k].name); } });
     Object.keys(WARES).forEach(k => { if (WARES[k].day === S.day) { S.parcels.unshift({ t: 'w', c: k, in: [], cook: null, end: 0 }); news.push(WARES[k].name); } });
-    startDay(); if (news.length) emit('news', { news }); done();
+    news.push(...syncGens(true)); startDay(); if (news.length) emit('news', { news }); done();
   }
 
   /* ---- rewards ---- */
@@ -207,9 +239,10 @@ const G = (() => {
     if (!quiet) emit('reward', { r });
   }
   function openPack() {
-    const got = []; for (let q = 0; q < 3; q++) { const s = rnd(CARDS.length), c = rnd(6), k = s + '_' + c, dup = !!S.cards[k]; S.cards[k] = (S.cards[k] || 0) + 1; if (dup) S.coins += 15; got.push({ s, c, dup }); }
+    const got = [], near = new Set(S.open.map(v => STAGES[VENUE[v]].region)), pool = CARDS.flatMap((x, s) => !x[3] || near.has(x[3]) ? x[2].map((k, c) => [s, c, CARD_ODDS[k.rarity]]) : []), sum = pool.reduce((a, x) => a + x[2], 0);
+    for (let q = 0; q < 3; q++) { let t = Math.random() * sum; const [s, c] = pool.find(x => (t -= x[2]) < 0) || pool[0], k = s + '_' + c, dup = !!S.cards[k]; S.cards[k] = (S.cards[k] || 0) + 1; if (dup) S.coins += 15; got.push({ s, c, dup }); }
     emit('pack', { got });
-    CARDS.forEach((x, s) => { if (!S.setsDone.includes(s) && x[1].every((_, c) => S.cards[s + '_' + c])) { S.setsDone.push(s); reward({ gems: 40, energy: 100 }); emit('toast', { text: `Postcard set finished: ${x[0]}` }); } });
+    CARDS.forEach((x, s) => { if (!S.setsDone.includes(s) && x[1].every((_, c) => S.cards[s + '_' + c])) { S.setsDone.push(s); reward({ gems: x[3] ? 80 : 40, energy: 100 }); emit('toast', { text: `Card set finished: ${x[0]}` }); } });
   }
 
   /* ---- stove fever: serve customers to stoke it, cooldown after ---- */
@@ -221,16 +254,38 @@ const G = (() => {
   }
 
   /* ---- restaurant ---- */
-  const nextReno = () => S.renos.length < RENOS.length ? { key: RENOS[S.renos.length][0], name: RENOS[S.renos.length][1], cost: renoCost(S.stage, S.renos.length) } : null;
-  function renovate() { const r = nextReno(); if (!r || S.coins < r.cost) return false; S.coins -= r.cost; S.renos.push(r.key); reward({ energy: 20 }, true); emit('reno', { r }); done(); return true; }
-  const mastered = () => stage().recipes.filter(r => S.served[r[0]]).length;
-  const canMove = () => S.renos.length === RENOS.length && mastered() === 8 && S.stage < STAGES.length - 1 && S.dayDone;
-  function moveOn() {
-    if (!canMove()) return; const old = STAGES[S.stage].id; S.doneStages.push(S.stage); let refund = 0;
-    const keep = x => { if (!x) return x; const gone = x.c === old || (x.t === 'd' && RECIPES[x.c].stage === S.stage); if (gone) { refund += sellPrice(x); return null; } if (x.t === 'w' && !x.cook) x.in = []; return x; };
-    S.board = S.board.map(keep); S.storage = S.storage.map(keep).filter(Boolean); S.parcels = S.parcels.map(keep).filter(Boolean);
-    S.board.forEach(w => { if (w && w.t === 'w') Object.assign(w, { in: [], cook: null, end: 0 }); });
-    S.coins += refund; S.stage++; S.renos = []; S.parcels.unshift(GN(STAGES[S.stage].id, GEN_MIN)); reward({ gems: 50, energy: 100, chest: 2 }, true); endDay(); emit('moved'); done();
+  const nextReno = () => S.renos.length < RENOS.length ? { key: RENOS[S.renos.length][0], name: stage().labels[S.renos.length], cost: repairCost(finished(), S.renos.length) } : null;
+  function renovate() { const r = nextReno(); if (!r || S.coins < r.cost) return false; S.coins -= r.cost; S.renos.push(r.key); reward({ energy: 20 }, true); emit('reno', { r }); const news = syncGens(); if (news.length) emit('toast', { text: `New in your parcels: ${news.join(' and ')}` }); checkVenue(); done(); return true; }
+  const mastered = (i = S.stage) => STAGES[i].recipes.filter(r => S.served[r[0]]).length;
+  const goalMenu = () => menuGoal(S.stage), venueDone = (id = stage().id) => !!S.venues[id]?.done;
+  const missing = k => !JSON.stringify([S.board, S.storage, S.parcels, S.crates]).includes(`"t":"g","c":"${k}"`);
+  /* Region baskets arrive one by one as repairs are made, and come along to later restaurants in the region */
+  function syncGens() {
+    const news = [], st = stage(), n = S.renos.length, first = st.id.endsWith('_1'); if (S.stage === 0 && S.day < 3) return news;
+    const at = !first ? [0, 0, 0] : st.legacy ? [1, 3, 5] : [0, 2, 4];
+    Object.keys(GENS).filter(k => GENS[k].region === st.region && !S.gens.includes(k) && n >= at[GENS[k].step]).forEach(k => { S.gens.push(k); S.parcels.unshift(GN(k, GEN_MIN + 1)); news.push(GENS[k].name); });
+    const old = st.legacy; if (old && genOpen(old) && missing(old)) { S.parcels.unshift(GN(old, GEN_MIN)); news.push(GENS[old].name); }
+    return news;
+  }
+  /* A restaurant is finished once it is repaired and its menu has been served */
+  function checkVenue() {
+    const st = stage(); if (venueDone() || S.renos.length < RENOS.length || mastered() < goalMenu()) return false;
+    S.venues[st.id] = { renos: [...S.renos], done: 1 }; const next = STAGES.find(v => !S.open.includes(v.id)); if (next) S.open.push(next.id);
+    reward({ gems: 50, energy: 100, chest: 2 }, true); const all = STAGES.filter(v => v.region === st.region).every(v => venueDone(v.id)); let friends = [];
+    if (all) { friends.push(REGION[st.region].guardian); const n = WORLD.regions.filter(r => STAGES.filter(v => v.region === r.id).every(v => venueDone(v.id))).length; [3, 6, 10].forEach((k, i) => { if (n === k) friends.push(WORLD.mythical[i]); }); }
+    emit('finished', { id: st.id, next: next?.id, region: all ? st.region : null }); friends.filter(id => !(id in S.helpers)).forEach(id => meet(id, 'guardian')); return true;
+  }
+  const canTravel = id => S.dayDone && S.open.includes(id) && id !== stage().id;
+  /* Moving house: local foods and baskets wait in a crate until you come back */
+  function travel(id) {
+    if (!canTravel(id)) return false; const from = stage(); S.venues[from.id] = { ...S.venues[from.id], renos: [...S.renos] };
+    S.board.forEach((w, i) => { if (w && w.t === 'w') { if (w.cook) { S.parcels.push({ t: 'd', c: w.cook }); } else w.in.forEach(([c, l]) => S.parcels.push(F(c, l))); Object.assign(w, { in: [], cook: null, end: 0 }); } });
+    S.stage = VENUE[id]; S.renos = [...(S.venues[id]?.renos || [])]; const news = syncGens(), key = from.id, crate = S.crates[key] = S.crates[key] || [];
+    const fitsHere = x => !x || x.t === 'w' || x.t === 'b' || (x.t === 'g' ? !(GENS[x.c].region || GENS[x.c].venue) || genOpen(x.c) : x.t === 'd' ? RECIPES[x.c].stage === S.stage : CHAINS[x.c].use || chainOpen(x.c));
+    const move = x => { if (fitsHere(x)) return x; crate.push(x); return null; };
+    S.board = S.board.map(move); S.storage = S.storage.map(move).filter(Boolean); S.parcels = S.parcels.map(move).filter(Boolean);
+    Object.keys(S.crates).forEach(k => { const back = S.crates[k].filter(fitsHere); if (back.length) { S.parcels.push(...back); S.crates[k] = S.crates[k].filter(x => !fitsHere(x)); } if (!S.crates[k].length) delete S.crates[k]; });
+    endDay(); emit('moved', { news }); done(); return true;
   }
 
   /* ---- goals, ledger, button tin, shop ---- */
@@ -270,9 +325,15 @@ const G = (() => {
   function write() { saveT = null; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
   function done() { if (!saveT) saveT = setTimeout(write, 300); emit('change'); }
   const pack = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  const valid = o => o && o.v === 1 && Array.isArray(o.board) && [72, CELLS].includes(o.board.length) && Array.isArray(o.orders) && STAGES[o.stage];
+  const valid = o => o && (o.v === 1 ? LEGACY_STAGE[o.stage] : o.v === 2 && STAGES[o.stage]) && Array.isArray(o.board) && [72, CELLS].includes(o.board.length) && Array.isArray(o.orders);
   /* Older saves used an 8-wide board */
-  function upgrade(o) { if (o.board.length === 72) { const b = Array(CELLS).fill(null); o.board.forEach((x, i) => b[Math.floor(i / 8) * COLS + i % 8] = x); o.board = b; } o = Object.assign(fresh(), o); o.slots = Math.max(o.slots, TUNE.storageStart); if (o.day > 5 && ![...o.board, ...o.storage, ...o.parcels].some(x => x && x.t === 'g' && x.c === 'bramble')) o.parcels.unshift(GN('bramble', GEN_MIN)); return o; }
+  /* Version 1 had six restaurants. Each has a home on the Bell Road, so repairs, dishes and progress carry straight over. */
+  function toRoad(o) {
+    if (o.v !== 1) return o; const at = old => GENS[LEGACY_STAGE[old]].venue, all = RENOS.map(r => r[0]); o = JSON.parse(JSON.stringify(o));
+    o.venues = {}; (o.doneStages || []).forEach(i => o.venues[at(i)] = { renos: all, done: 1 }); const here = at(o.stage); o.open = [...new Set([...Object.keys(o.venues), here])]; if (o.open.length > 1) { const next = STAGES.find(v => !o.open.includes(v.id)); if (next) o.open.push(next.id); }
+    o.stage = VENUE[here]; o.v = 2; o.gens = []; o.moved = 1; return o;
+  }
+  function upgrade(o) { o = toRoad(o); if (o.board.length === 72) { const b = Array(CELLS).fill(null); o.board.forEach((x, i) => b[Math.floor(i / 8) * COLS + i % 8] = x); o.board = b; } o = Object.assign(fresh(), o); o.slots = Math.max(o.slots, TUNE.storageStart); if (o.day > 5 && ![...o.board, ...o.storage, ...o.parcels].some(x => x && x.t === 'g' && x.c === 'bramble')) o.parcels.unshift(GN('bramble', GEN_MIN)); return o; }
   /* Short codes for moving a game between devices: compressed, and safe inside a link */
   const squeeze = async (bytes, how) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(how)).arrayBuffer());
   async function packShort() { try { const b = await squeeze(new TextEncoder().encode(JSON.stringify(S)), new CompressionStream('deflate-raw')); let t = ''; b.forEach(x => t += String.fromCharCode(x)); return 'LS1.' + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return pack(); } }
@@ -288,11 +349,11 @@ const G = (() => {
   function init() {
     const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
     let o = read(SAVE_KEY); if (!valid(o)) o = read(SAVE_KEY + '-backup'); /* last night's copy, if the main save is damaged */
-    if (valid(o)) S = upgrade(o); else begin();
+    if (valid(o)) { if (o.v === 1 && !read(SAVE_KEY + '-before-road')) try { localStorage.setItem(SAVE_KEY + '-before-road', JSON.stringify(o)); } catch (e) {} S = upgrade(o); syncGens(); checkVenue(); } else begin();
     if (!S.goals || now() > S.goals.end) newGoals(); if (S.goals.last !== dayKey()) { S.goals.last = dayKey(); goal('login'); }
     tick(); write();
   }
   const reset = () => { try { localStorage.removeItem(SAVE_KEY + '-backup'); } catch (e) {} sold = null; begin(); write(); done(); };
   return { grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
-    readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, canMove, moveOn, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
+    readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, finished, goalMenu, venueDone, canTravel, travel, form, perkOf, choose, partner, swapLook, region, menu, syncGens, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
 })();
