@@ -1,11 +1,10 @@
 {
- "build": 13,
+ "build": 14,
  "news": [
-  "Unpack all your parcels with one tap",
-  "Sell spares clears fully grown extras off the board, with Undo",
-  "Customers no longer take the last ingredient of a dish you are ready to cook",
-  "The shop has new things for gems: coin purses, stirring eggs and card packs",
-  "Hold a chest to empty it, or take all energy and coins at once",
-  "Faster start, faster recipe book and a bigger board on small phones"
+  "Play from a Home Screen icon and keep your game: tap Add to Home Screen",
+  "Every save is now kept twice on your device",
+  "At least six snacklings can work at once, and up to twelve later on",
+  "Clear Working and Resting labels, with buttons that say what they do",
+  "When the kitchen is full, choose who swaps out"
  ]
 }

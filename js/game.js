@@ -53,7 +53,8 @@ const G = (() => {
   const grown = id => { const p = S.helpers[id]; return p >= GROW[2] ? 2 : p >= GROW[1] ? 1 : 0; };
   const form = id => S.forms[id] || id;
   const perkOf = (id, t = grown(id)) => Math.round(PERKS[HELPER[id].perk].by[t] * (PERK_BOOST[HELPER[id].rarity] || 1));
-  const perk = k => S.team.reduce((a, id) => a + (HELPER[id].perk === k ? perkOf(id) : 0), 0);
+  const perk = k => Math.min(PERK_CAP[k], S.team.reduce((a, id) => a + (HELPER[id].perk === k ? perkOf(id) : 0), 0));
+  const places = () => Math.min(CREW.most, CREW.start + Math.floor(finished() / CREW.every));
   const chance = k => Math.random() * 100 < perk(k);
   const maxEnergy = () => TUNE.energyMax + perk('cap');
   const see = id => { if (CREATURES[id]) S.dex[id] = 1; };
@@ -67,7 +68,7 @@ const G = (() => {
   function choose(id, to) { if (!S.choose.includes(id) || !CREATURES[form(id)].next.includes(to)) return false; S.choose = S.choose.filter(x => x !== id); change(id, to); const more = CREATURES[to].next; if (grown(id) === 2 && CREATURES[to].age === 2 && more.length === 1) change(id, more[0]); emit('grew', { id, st: grown(id) }); done(); return true; }
   function meet(id, how) { /* first or repeat meeting */
     const isNew = !(id in S.helpers), rare = !S.rare[id] && Math.random() < RARE_ODDS[isNew ? 0 : 1]; if (rare) { S.rare[id] = 1; S.look[id] = 1; }
-    if (isNew) { S.helpers[id] = 0; see(id); if (S.team.length < 3) S.team.push(id); }
+    if (isNew) { S.helpers[id] = 0; see(id); if (S.team.length < places()) S.team.push(id); }
     let extra = null; if (!isNew && grown(id) === 2) { extra = FAMILY(id).find(c => !S.dex[c.id])?.id || null; if (extra) see(extra); }
     emit('hatch', { id, isNew, rare, extra, how }); if (!isNew) befriend(id, 25); return isNew;
   }
@@ -79,7 +80,10 @@ const G = (() => {
   }
   function partner(id) { if (S.partner || HELPER[id]?.rarity !== 'Starter') return false; S.partner = 1; meet(id, 'partner'); done(); return true; }
   const swapLook = id => { if (S.rare[id]) { S.look[id] = S.look[id] ? 0 : 1; done(); } };
-  function toggleTeam(id) { if (!(id in S.helpers)) return; const k = S.team.indexOf(id); if (k >= 0) S.team.splice(k, 1); else if (S.team.length < 3) S.team.push(id); else return emit('toast', { text: 'Three snacklings fit in the kitchen. Rest one first' }); done(); }
+  function toggleTeam(id) { if (!(id in S.helpers)) return; const k = S.team.indexOf(id); if (k >= 0) S.team.splice(k, 1); else if (S.team.length < places()) S.team.push(id); else return false; done(); return true; }
+  function swapTeam(out, into) { const k = S.team.indexOf(out); if (k < 0 || !(into in S.helpers) || S.team.includes(into)) return; S.team[k] = into; done(); }
+  /* Fill the empty places with the friends who help most */
+  function fillTeam() { const worth = id => perkOf(id) / PERKS[HELPER[id].perk].by[2]; Object.keys(S.helpers).filter(id => !S.team.includes(id)).sort((a, b) => worth(b) - worth(a)).slice(0, places() - S.team.length).forEach(id => S.team.push(id)); done(); }
   const berryCell = () => S.board.reduce((b, x, i) => x && x.t === 'f' && x.c === 'wild' && (b < 0 || x.l > S.board[b].l) ? i : b, -1);
   function feed(id) { const i = berryCell(); if (i < 0) return emit('toast', { text: 'No wild berries on the board' }); const n = itemValue(S.board[i].l) * 2; S.board[i] = null; emit('toast', { text: `${HELPER[id].name} loved that` }); befriend(id, n); done(); }
   /* Sort the board: machines first, then food by kind */
@@ -374,7 +378,19 @@ const G = (() => {
   function tut(did) { const was = S.tut; if (S.tut === 0 && did === 'gen' && S.board.some((a, i) => S.board.some((b, j) => i !== j && same(a, b)))) S.tut = 1; if (S.tut <= 1 && did === 'merge') S.tut = 2; if (S.tut <= 2 && did === 'serve') S.tut = 3; if (was !== S.tut) emit('tut'); }
 
   /* ---- saving ---- */
-  function write() { saveT = null; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+  /* Every save is kept twice on the device: in localStorage, and in a small database in case the first is ever lost */
+  let blank = false, vaultOpen = null, vaultReady = false, savedAt = 0;
+  const vault = () => vaultOpen = vaultOpen || new Promise((ok, no) => { const q = indexedDB.open('snacklings', 1); q.onupgradeneeded = () => q.result.createObjectStore('save'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => no(q.error); });
+  async function vaultPut(text) { try { const db = await vault(); db.transaction('save', 'readwrite').objectStore('save').put(text, 'game'); } catch (e) { vaultOpen = null; } }
+  async function vaultGet() { try { const db = await vault(); return await new Promise(ok => { const q = db.transaction('save').objectStore('save').get('game'); q.onsuccess = () => ok(JSON.parse(q.result || 'null')); q.onerror = () => ok(null); }); } catch (e) { return null; } }
+  function write() { saveT = null; S.at = now(); const text = JSON.stringify(S); try { localStorage.setItem(SAVE_KEY, text); savedAt = S.at; } catch (e) {} if (vaultReady) vaultPut(text); }
+  /* Runs once at the start. Uses the second copy when the first is missing or older. Never waits long. */
+  async function restore() {
+    const had = blank, at = loadedAt; let o = null; if (typeof indexedDB !== 'undefined') o = await Promise.race([vaultGet(), new Promise(f => setTimeout(f, 1500, null))]);
+    vaultReady = typeof indexedDB !== 'undefined'; if (valid(o) && (had || (o.at || 0) > at)) { S = upgrade(o); syncGens(); checkVenue(); blank = false; tick(); done(); } write(); return !blank;
+  }
+  let loadedAt = 0;
+  const untouched = () => S.day === 1 && !S.dayServed && S.tut < 2; /* nothing here worth keeping yet */
   function done() { if (!saveT) saveT = setTimeout(write, 300); emit('change'); }
   const pack = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
   const valid = o => o && (o.v === 1 ? LEGACY_STAGE[o.stage] : o.v === 2 && STAGES[o.stage]) && Array.isArray(o.board) && [72, CELLS].includes(o.board.length) && Array.isArray(o.orders);
@@ -413,11 +429,11 @@ const G = (() => {
   function init() {
     const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
     let o = read(SAVE_KEY); if (!valid(o)) o = read(SAVE_KEY + '-backup'); /* last night's copy, if the main save is damaged */
-    if (valid(o)) { if (o.v === 1 && !read(SAVE_KEY + '-before-road')) try { localStorage.setItem(SAVE_KEY + '-before-road', JSON.stringify(o)); } catch (e) {} S = upgrade(o); syncGens(); checkVenue(); } else begin();
+    if (valid(o)) { if (o.v === 1 && !read(SAVE_KEY + '-before-road')) try { localStorage.setItem(SAVE_KEY + '-before-road', JSON.stringify(o)); } catch (e) {} S = upgrade(o); loadedAt = o.at || 0; syncGens(); checkVenue(); } else { blank = true; begin(); }
     if (!S.goals || now() > S.goals.end) newGoals(); if (S.goals.last !== dayKey()) { S.goals.last = dayKey(); goal('login'); }
     tick(); write();
   }
   const reset = () => { try { localStorage.removeItem(SAVE_KEY + '-backup'); } catch (e) {} sold = null; begin(); write(); done(); };
-  return { spares, spareCoins, sellSpares, boosters, collectAll, robs, purse, grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, looseParts, useParts, nextUnits, feeds, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
+  return { places, swapTeam, fillTeam, restore, untouched, get savedAt() { return savedAt; }, spares, spareCoins, sellSpares, boosters, collectAll, robs, purse, grown, perk, maxEnergy, toggleTeam, feed, berryCell, tidy, looseParts, useParts, nextUnits, feeds, undoSell, get sold() { return sold; }, plan, cookNow, rest, fill, init, on: f => listeners.push(f), get S() { return S; }, tick, energyWait, stage, genOpen, chainOpen, wareOpen, recipeOpen, openRecipes, same, fits, tapGen, useItem, tapChest, tapWare, skipCook, drop, canSell, sellPrice, sell, store, unstore, mergeStored, openParcel,
     readiness, match, serve, dayGift, endDay, nextReno, renovate, mastered, finished, goalMenu, venueDone, canTravel, travel, greeted, form, perkOf, choose, partner, swapLook, region, menu, syncGens, claimGoal, ledgerReady, claimLedger, tinInit, tinMerge, shopState, energyPrice, buy, claimAllFound, pack, unpack, packShort, peek, adopt, reset, reward, write, done };
 })();
